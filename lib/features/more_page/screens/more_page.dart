@@ -1,31 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
 
+import '../../../common/feedback/feedback_service.dart';
+import '../../../common/feedback/feedback_fallback_dialog.dart';
 import '../../../common/shared_widgets/app_brand_title.dart';
 import '../../glide_testing/example_data/example_data_installer.dart';
 
-class MorePage extends StatelessWidget {
+class MorePage extends StatefulWidget {
   const MorePage({super.key});
 
-  final String _developerEmail = "minskidpark@gmail.com";
+  @override
+  State<MorePage> createState() => _MorePageState();
+}
+
+class _MorePageState extends State<MorePage> {
+  bool _isComposingFeedback = false;
+
+  static const _developerEmail = FeedbackService.emailAddress;
 
   Future<void> _sendEmail(BuildContext context) async {
-    final Uri emailUri = Uri(
-      scheme: 'mailto',
-      path: _developerEmail,
-      query: 'subject=Feedback SkidPark Beta',
-    );
-
+    if (_isComposingFeedback) return;
+    setState(() => _isComposingFeedback = true);
     try {
-      await launchUrl(emailUri, mode: LaunchMode.externalApplication);
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Kunde inte öppna mail-appen.")),
-        );
-      }
+      await FeedbackService.compose();
+    } catch (error) {
+      if (context.mounted) await showFeedbackFallback(context);
+    } finally {
+      if (mounted) setState(() => _isComposingFeedback = false);
     }
   }
 
@@ -126,7 +128,9 @@ class MorePage extends StatelessWidget {
               const SizedBox(height: 12),
 
               _ContactActions(
-                onSendEmail: () => _sendEmail(context),
+                onSendEmail: _isComposingFeedback
+                    ? null
+                    : () => _sendEmail(context),
                 onCopyEmail: () => _copyToClipboard(context),
               ),
 
@@ -157,7 +161,7 @@ class MorePage extends StatelessWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Exportera glidtest',
+                            'Feedback om ett glidtest',
                             style: theme.textTheme.labelLarge?.copyWith(
                               color: theme.colorScheme.primary,
                               fontWeight: FontWeight.bold,
@@ -168,7 +172,7 @@ class MorePage extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Vill du bifoga data i en buggrapport? Inne på varje glidtest kan du klicka på menyn (tre prickar) för att exportera all rådata.',
+                      'Vill du bifoga ett glidtest? Öppna testets ⋮-meny och välj ”Skicka test till Glidlabbet”.',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -221,7 +225,7 @@ class MorePage extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Denna app använder mobilens inbyggda GPS och accelerometer. Mätvärden kan påverkas av telefonmodell, väder och placering.\n\nSkidPark är ett verktyg för att hitta trender och skillnader, men ska ses som ett komplement till – och inte en ersättning för – traditionell känsla och testning.',
+                      'Denna app använder mobilens inbyggda GPS och accelerometer. Mätvärden kan påverkas av telefonmodell, väder och placering.\n\nGlidlabbet är ett verktyg för att hitta trender och skillnader, men ska ses som ett komplement till – och inte en ersättning för – traditionell känsla och testning.',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -241,7 +245,7 @@ class MorePage extends StatelessWidget {
 class _ContactActions extends StatelessWidget {
   const _ContactActions({required this.onSendEmail, required this.onCopyEmail});
 
-  final VoidCallback onSendEmail;
+  final VoidCallback? onSendEmail;
   final VoidCallback onCopyEmail;
 
   @override
@@ -253,9 +257,7 @@ class _ContactActions extends StatelessWidget {
         final emailButton = FilledButton.icon(
           onPressed: onSendEmail,
           icon: const Icon(Icons.send_rounded, size: 18),
-          label: Text(
-            useStackedLayout ? 'Maila oss' : 'Maila minskidpark@gmail.com',
-          ),
+          label: const Text('Skicka feedback'),
           style: FilledButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: 16),
             visualDensity: VisualDensity.compact,

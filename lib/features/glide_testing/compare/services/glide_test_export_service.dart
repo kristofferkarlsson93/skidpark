@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
+
+import 'package:flutter/rendering.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -7,7 +9,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../common/database/models/exported_glide_test.dart';
 
 class GlideTestExportService {
-  static Future<void> exportAndShare(ExportedGlideTest data) async {
+  static Future<File> writeExport(ExportedGlideTest data) async {
     final jsonMap = data.toJson();
     final jsonString = const JsonEncoder.withIndent('  ').convert(jsonMap);
 
@@ -18,7 +20,16 @@ class GlideTestExportService {
 
     await file.writeAsString(jsonString);
 
+    return file;
+  }
+
+  static Future<void> exportAndShare(
+    ExportedGlideTest data, {
+    Rect? sharePositionOrigin,
+  }) async {
+    final file = await writeExport(data);
     final shareParams = ShareParams(
+      sharePositionOrigin: sharePositionOrigin,
       subject: 'Exporterat glidtest - ${data.test.title}',
       files: [XFile(file.path)],
     );

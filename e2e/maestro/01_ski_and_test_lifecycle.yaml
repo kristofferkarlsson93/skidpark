@@ -24,15 +24,15 @@ tags:
 - tapOn:
     id: "ski-name-field"
 - inputText: "Testskida"
-- pressKey: back
-- assertVisible: "Avbryt"
+- hideKeyboard
+- assertVisible: "Klar"
 - tapOn: "Lägg till"
 - assertVisible: "[\\s\\S]*2 av 2 valda"
 - scrollUntilVisible:
     element:
-      text: "Avbryt"
+      text: "Klar"
     direction: DOWN
-- tapOn: "Avbryt"
+- tapOn: "Klar"
 
 - tapOn: "Ingen"
 - assertVisible: "[\\s\\S]*0 av 2 valda"
@@ -51,12 +51,13 @@ tags:
     id: "test-info-edit-notes"
 - inputText: "2026-10-30 -5"
 - hideKeyboard
-- tapOn: "Spara"
+- tapOn: "Klar"
 - assertVisible: "[\\s\\S]*2026-10-30 -5[\\s\\S]*"
 
 - tapOn: "Fler alternativ"
 - assertNotVisible: "Redigera testinfo"
-- assertVisible: "Exportera all data"
+- assertVisible: "Exportera test"
+- assertVisible: "Skicka test till Glidlabbet"
 - back
 - tapOn: "Ändra skidor"
 - assertVisible: "Skidor i testet"
@@ -74,15 +75,15 @@ tags:
 - tapOn:
     id: "ski-name-field"
 - inputText: "Ersättningsskida"
-- pressKey: back
-- assertVisible: "Avbryt"
+- hideKeyboard
+- assertVisible: "Klar"
 - tapOn: "Lägg till"
 - assertVisible: "[\\s\\S]*2 av 3 valda"
 - scrollUntilVisible:
     element:
-      text: "Stäng"
+      text: "Klar"
     direction: DOWN
-- tapOn: "Stäng"
+- tapOn: "Klar"
 - tapOn: "Spara skidurval"
 - assertVisible: "Nytt åk"
 - assertVisible: "Livscykeltest"

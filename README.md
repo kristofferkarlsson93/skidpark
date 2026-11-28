@@ -1,6 +1,6 @@
-# SkidPark
+# Glidlabbet
 
-SkidPark is a Flutter app that helps a solo cross-country skier compare ski
+Glidlabbet is a Flutter app that helps a solo cross-country skier compare ski
 glide. It records GPS and motion-sensor data and visualizes relative differences
 between repeated downhill runs.
 
@@ -9,6 +9,13 @@ the difference between runs comes from the skis and how much comes from GPS,
 phone movement, the skier, and the processing algorithm. The app's output is
 intended to support the skier's interpretation rather than automatically name a
 winning ski.
+
+Curve distance is estimated by trapezoidal integration of nonnegative speed
+(m/s) over GPS timestamp intervals (seconds), using GPS speed or sensor-fused
+speed. Graph points are resampled every 2 metres by default. Between samples,
+interpolated speed and time assume constant acceleration, consistent with the
+distance integration; the final trimmed endpoint is retained. This assumption
+does not resolve GPS errors or establish measurement accuracy.
 
 ## Project documentation
 
@@ -31,12 +38,21 @@ for new users. Keep experimental recordings out of `assets/`.
 
 ## Getting started
 
-Use Flutter 3.47.9 or newer, with Dart 3.13.7 or newer. Android uses the Gradle
-8.14.6 wrapper.
+The verified toolchain is Flutter 3.47.9 with Dart 3.13.7. Android uses the
+Gradle 8.14.8 wrapper (AGP 8.13.2 and Kotlin 2.3.21). Install Android SDK
+command-line tools as well: Flutter uses `apkanalyzer` to validate release
+app bundles.
 
-The temporary `sensors_plus` override requires the sibling repository
-`../plus_plugins`, containing version 7.1.1 and the iOS sensor timestamp fix
-from commit `fc551db1`. The published package does not yet include that fix.
+Flutter 3.50.1 is deliberately deferred: its minimum Android build-tool
+versions require a coordinated Gradle 9 / AGP 9 / Kotlin 2.4 migration.
+Do not upgrade Flutter independently of that toolchain work.
+
+The temporary `sensors_plus` override uses the public fork at
+`https://github.com/kristofferkarlsson93/plus_plugins`, pinned to commit
+`f384c04b23a65e41446857c11fb397a4262df2ae`. It includes the iOS sensor
+timestamp fix from [upstream PR #4014](https://github.com/fluttercommunity/plus_plugins/pull/4014).
+No sibling checkout is required. Keep the override until a published package
+includes the fix.
 
 ```shell
 flutter pub get

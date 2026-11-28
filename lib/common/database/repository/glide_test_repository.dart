@@ -171,19 +171,22 @@ class GlideTestRepository {
   }) {
     final trimmedTitle = title.trim();
     if (trimmedTitle.isEmpty) throw ArgumentError('Test name cannot be empty.');
-    return _db.transaction(() async {
-      final test = await getTestById(glideTestId);
-      if (test == null) throw StateError('The glide test no longer exists.');
-      if (test.isExample) throw StateError('Example tests cannot be changed.');
-      await (_db.update(
-        _db.storedGlideTest,
-      )..where((row) => row.id.equals(glideTestId))).write(
-        StoredGlideTestCompanion(
-          title: drift.Value(trimmedTitle),
-          notes: drift.Value(notes.trim().isEmpty ? null : notes.trim()),
-        ),
-      );
-    });
+    return _updateEditableFields(
+      glideTestId,
+      StoredGlideTestCompanion(
+        title: drift.Value(trimmedTitle),
+        notes: drift.Value(notes.trim().isEmpty ? null : notes.trim()),
+      ),
+    );
+  }
+
+  Future<void> updateTitle(int glideTestId, String title) {
+    final trimmedTitle = title.trim();
+    if (trimmedTitle.isEmpty) throw ArgumentError('Test name cannot be empty.');
+    return _updateEditableFields(
+      glideTestId,
+      StoredGlideTestCompanion(title: drift.Value(trimmedTitle)),
+    );
   }
 
   Future<void> update(int glideTestId, GlideTestCandidate updatedTest) {
@@ -203,6 +206,29 @@ class GlideTestRepository {
         ),
       );
       await _replaceSkiRelations(glideTestId, skiIds);
+    });
+  }
+
+  Future<void> updateNotes(int glideTestId, String notes) {
+    return _updateEditableFields(
+      glideTestId,
+      StoredGlideTestCompanion(
+        notes: drift.Value(notes.trim().isEmpty ? null : notes),
+      ),
+    );
+  }
+
+  Future<void> _updateEditableFields(
+    int glideTestId,
+    StoredGlideTestCompanion changes,
+  ) {
+    return _db.transaction(() async {
+      final test = await getTestById(glideTestId);
+      if (test == null) throw StateError('The glide test no longer exists.');
+      if (test.isExample) throw StateError('Example tests cannot be changed.');
+      await (_db.update(
+        _db.storedGlideTest,
+      )..where((row) => row.id.equals(glideTestId))).write(changes);
     });
   }
 

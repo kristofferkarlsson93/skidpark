@@ -68,7 +68,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'SkidPark',
+      title: 'Glidlabbet',
       navigatorObservers: [handsFreeRouteObserver],
       home: const BottomNavigator(),
       theme: AppTheme.darkTheme,

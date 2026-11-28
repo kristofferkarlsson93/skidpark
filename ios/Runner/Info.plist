@@ -5,7 +5,7 @@
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
 		<key>CFBundleDisplayName</key>
-		<string>SkidPark</string>
+		<string>Glidlabbet</string>
 		<key>CFBundleExecutable</key>
 		<string>$(EXECUTABLE_NAME)</string>
 		<key>CFBundleIdentifier</key>
@@ -13,7 +13,7 @@
 		<key>CFBundleInfoDictionaryVersion</key>
 		<string>6.0</string>
 		<key>CFBundleName</key>
-		<string>skidpark</string>
+		<string>Glidlabbet</string>
 		<key>CFBundlePackageType</key>
 		<string>APPL</string>
 		<key>CFBundleShortVersionString</key>
@@ -22,6 +22,10 @@
 		<string>????</string>
 		<key>CFBundleVersion</key>
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
+		<key>LSApplicationQueriesSchemes</key>
+		<array>
+			<string>mailto</string>
+		</array>
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
 		<key>UIApplicationSceneManifest</key>
@@ -67,14 +71,14 @@
 		<key>UIApplicationSupportsIndirectInputEvents</key>
 		<true/>
 		<key>NSLocationWhenInUseUsageDescription</key>
-		<string>SkidPark använder din plats under glidtest för att mäta hastighet och jämföra skidornas glid.</string>
+		<string>Glidlabbet använder din plats under glidtest för att mäta hastighet och jämföra skidornas glid.</string>
 		<key>NSLocationTemporaryUsageDescriptionDictionary</key>
 		<dict>
 			<key>GlideRecording</key>
 			<string>Exakt plats behövs för att mäta hastighet och position under glidtestet. Ungefärlig plats ger ett osäkert mätunderlag.</string>
 		</dict>
 		<key>NSMotionUsageDescription</key>
-		<string>SkidPark använder telefonens rörelse för geststyrning och registrerar rörelse, orientering och lufttryck under glidtest för att uppskatta hastighet och undersöka mätkvaliteten.</string>
+		<string>Glidlabbet använder telefonens rörelse för geststyrning och registrerar rörelse, orientering och lufttryck under glidtest för att uppskatta hastighet och undersöka mätkvaliteten.</string>
 		<key>UIStatusBarHidden</key>
 		<false/>
 	</dict>

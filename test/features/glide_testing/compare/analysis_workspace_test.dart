@@ -27,6 +27,31 @@ import 'package:skidpark/features/glide_testing/test_runs/models/sensor_recordin
 import 'package:skidpark/theme/app_theme.dart';
 
 void main() {
+  testWidgets('test feedback explains raw data and can be cancelled', (
+    tester,
+  ) async {
+    final fixture = await _Fixture.create(runCount: 1);
+    addTearDown(fixture.dispose);
+    await fixture.open(tester);
+    await tester.tap(find.byTooltip('Fler alternativ'));
+    await _settleInput(tester);
+    await tester.tap(find.text('Skicka test till Glidlabbet'));
+    await _settleInput(tester);
+    expect(find.textContaining('GPS-positioner'), findsOneWidget);
+    expect(find.text('Fortsätt till mejl'), findsOneWidget);
+    expect(fixture.location.checkCount, 0);
+    await tester.tap(find.text('Avbryt'));
+    await _settleInput(tester);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(_viewModel(tester).testRuns, hasLength(1));
+    await tester.tap(find.byTooltip('Fler alternativ'));
+    await _settleInput(tester);
+    expect(find.text('Exportera test'), findsOneWidget);
+    Navigator.of(tester.element(find.byType(AnalysisWorkspace))).pop();
+    await _settleInput(tester);
+    await _unmount(tester);
+  });
+
   testWidgets('ski selection actions remain reachable above a phone keyboard', (
     tester,
   ) async {
@@ -50,13 +75,13 @@ void main() {
     await tester.tap(find.text('Lägg till ny skida'));
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
     await _settleInput(tester);
-    final save = find.widgetWithText(FilledButton, 'Spara skidurval');
-    expect(tester.getBottomRight(save).dy, lessThanOrEqualTo(440));
-    expect(save.hitTestable(), findsOneWidget);
-    final cancel = find.widgetWithText(TextButton, 'Avbryt');
-    expect(cancel.hitTestable(), findsOneWidget);
-    expect(find.text('Stäng'), findsOneWidget);
-    await tester.tap(cancel);
+    final add = find.widgetWithText(FilledButton, 'Lägg till');
+    expect(tester.getBottomRight(add).dy, lessThanOrEqualTo(440));
+    expect(add.hitTestable(), findsOneWidget);
+    expect(find.text('Spara skidurval'), findsNothing);
+    await tester.tap(find.widgetWithText(TextButton, 'Klar'));
+    await _settleInput(tester);
+    await tester.tap(find.widgetWithText(TextButton, 'Avbryt'));
     await _settleInput(tester);
     expect(find.byType(TestSkiSelectionScreen), findsNothing);
     expect(await repository.getSkiIdsForTest(fixture.testId), [1]);
@@ -141,7 +166,7 @@ void main() {
         await tester.tap(find.byTooltip('Fler alternativ'));
         await _settleInput(tester);
         expect(find.text('Redigera testinfo'), findsNothing);
-        expect(find.text('Exportera all data'), findsOneWidget);
+        expect(find.text('Exportera test'), findsOneWidget);
         Navigator.of(tester.element(find.byType(AnalysisWorkspace))).pop();
         await _settleInput(tester);
         fixture.volume.emitLong(VolumeButton.down);
@@ -190,10 +215,6 @@ void main() {
       find.widgetWithText(TextFormField, 'Testnamn'),
       '  Kall nysnö  ',
     );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Anteckningar om testet'),
-      'SP1 kändes stabilare.',
-    );
     await tester.tap(find.widgetWithText(Tab, 'Översikt'));
     await _settleInput(tester);
     expect(_viewModel(tester).hasUnsavedDetails, isTrue);
@@ -204,11 +225,21 @@ void main() {
     await tester.tap(find.widgetWithText(Tab, 'Testet'));
     await _settleInput(tester);
     expect(
-      find.widgetWithText(TextFormField, 'SP1 kändes stabilare.'),
+      find.widgetWithText(TextFormField, '  Kall nysnö  '),
       findsOneWidget,
     );
     await tester.ensureVisible(find.widgetWithText(FilledButton, 'Spara'));
     await tester.tap(find.widgetWithText(FilledButton, 'Spara'));
+    await _settleInput(tester);
+    await tester.ensureVisible(find.text('Lägg till anteckning'));
+    await tester.tap(find.text('Lägg till anteckning'));
+    await _settleInput(tester);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Anteckningar om testet'),
+      'SP1 kändes stabilare.',
+    );
+    await tester.ensureVisible(find.text('Klar'));
+    await tester.tap(find.text('Klar'));
     await _settleInput(tester);
     final saved = await GlideTestRepository(fixture.database)
         .getTestById(fixture.testId);
@@ -313,7 +344,7 @@ void main() {
   );
 
   testWidgets(
-    'empty test validates name, cancels notes and can clear saved notes',
+    'empty test validates name and can undo automatically cleared notes',
     (tester) async {
       final fixture = await _Fixture.create();
       addTearDown(fixture.dispose);
@@ -343,16 +374,30 @@ void main() {
         const Offset(0, 500),
       );
       await _settleInput(tester);
-      await tester.tap(find.byTooltip('Redigera testnamn'));
+      await tester.ensureVisible(find.text('Redigera'));
+      await tester.tap(find.text('Redigera'));
       await _settleInput(tester);
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Anteckningar om testet'),
         '',
       );
-      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Spara'));
-      await tester.tap(find.widgetWithText(FilledButton, 'Spara'));
+      await tester.pump(const Duration(milliseconds: 750));
       await _settleInput(tester);
       expect((await repository.getTestById(fixture.testId))!.notes, isNull);
+      await Scrollable.ensureVisible(
+        tester.element(find.text('Klar')),
+        alignment: .5,
+      );
+      await _settleInput(tester);
+      await tester.tap(find.text('Klar'));
+      await _settleInput(tester);
+      await tester.ensureVisible(find.text('Ångra ändringar'));
+      await tester.tap(find.text('Ångra ändringar'));
+      await _settleInput(tester);
+      expect(
+        (await repository.getTestById(fixture.testId))!.notes,
+        'Befintlig anteckning',
+      );
       expect(fixture.location.checkCount, 0);
       await _unmount(tester);
     },
@@ -368,7 +413,7 @@ void main() {
     await tester.tap(find.byTooltip('Redigera testnamn'));
     await _settleInput(tester);
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Anteckningar om testet'),
+      find.widgetWithText(TextFormField, 'Testnamn'),
       'Spara den här texten',
     );
     await tester.ensureVisible(find.widgetWithText(FilledButton, 'Spara'));
@@ -387,13 +432,13 @@ void main() {
     await _settleInput(tester);
     expect(
       (await GlideTestRepository(fixture.database).getTestById(fixture.testId))!
-          .notes,
+          .title,
       'Spara den här texten',
     );
     await _unmount(tester);
   });
 
-  testWidgets('notes can be saved with the keyboard on a small phone', (
+  testWidgets('notes autosave with the keyboard on a small phone', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 740);
@@ -421,20 +466,220 @@ void main() {
       'Kall nysnö, svag vind.',
     );
     await _settleInput(tester);
-    await tester.dragUntilVisible(
-      find.widgetWithText(FilledButton, 'Spara'),
-      find.byKey(const PageStorageKey('test-info')),
-      const Offset(0, -100),
-    );
+    await tester.pump(const Duration(milliseconds: 750));
     await _settleInput(tester);
-    await tester.tap(find.widgetWithText(FilledButton, 'Spara'));
-    await _settleInput(tester);
+    expect(find.text('Sparat automatiskt'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Spara'), findsNothing);
     expect(
       (await GlideTestRepository(fixture.database).getTestById(fixture.testId))!
           .notes,
       'Kall nysnö, svag vind.',
     );
     expect(tester.takeException(), isNull);
+    await _unmount(tester);
+  });
+
+  for (final runCount in [0, 1]) {
+    testWidgets(
+      'long notes scroll inside the editor with a keyboard and $runCount runs',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 740);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetViewInsets);
+        final fixture = await _Fixture.create(runCount: runCount);
+        addTearDown(fixture.dispose);
+        final repository = GlideTestRepository(fixture.database);
+        final notes = List.generate(
+          40,
+          (index) => 'Rad ${index + 1}: kall nysnö.',
+        ).join('\n');
+        await repository.updateNotes(fixture.testId, notes);
+        await fixture.open(tester);
+        if (runCount > 0) {
+          await tester.tap(find.widgetWithText(Tab, 'Testet'));
+          await _settleInput(tester);
+        }
+        await Scrollable.ensureVisible(
+          tester.element(find.text('Redigera')),
+          alignment: .5,
+        );
+        await _settleInput(tester);
+        await tester.tap(find.text('Redigera'));
+        await _settleInput(tester);
+        tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+        await _settleInput(tester);
+        final field = find.widgetWithText(
+          TextFormField,
+          'Anteckningar om testet',
+        );
+        await Scrollable.ensureVisible(tester.element(field), alignment: 1);
+        await _settleInput(tester);
+        final editable = find.descendant(
+          of: field,
+          matching: find.byType(EditableText),
+        );
+        final scrollable = find.descendant(
+          of: editable,
+          matching: find.byType(Scrollable),
+        );
+        final position = tester.state<ScrollableState>(scrollable).position;
+        expect(position.maxScrollExtent, greaterThan(0));
+        position.jumpTo(0);
+        await tester.pump();
+        await tester.drag(field, const Offset(0, -80));
+        await _settleInput(tester);
+        final scrolledDown = position.pixels;
+        expect(scrolledDown, greaterThan(0));
+        await tester.drag(field, const Offset(0, 80));
+        await _settleInput(tester);
+        expect(position.pixels, lessThan(scrolledDown));
+        expect(
+          tester.widget<EditableText>(editable).focusNode.hasFocus,
+          isTrue,
+        );
+        expect(tester.widget<TextFormField>(field).controller!.text, notes);
+        expect((await repository.getTestById(fixture.testId))!.notes, notes);
+        await tester.enterText(field, '$notes\nNy rad');
+        await tester.pump(const Duration(milliseconds: 750));
+        await _settleInput(tester);
+        expect(
+          (await repository.getTestById(fixture.testId))!.notes,
+          '$notes\nNy rad',
+        );
+        expect(tester.takeException(), isNull);
+        await _unmount(tester);
+      },
+    );
+  }
+
+  testWidgets(
+    'back flushes notes before the autosave delay and reopening retains them',
+    (tester) async {
+      final fixture = await _Fixture.create();
+      addTearDown(fixture.dispose);
+      await fixture.open(tester, pushed: true);
+      await tester.tap(find.text('Lägg till anteckning'));
+      await _settleInput(tester);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Anteckningar om testet'),
+        'Sista raden i spåret',
+      );
+      await tester.binding.handlePopRoute();
+      await _settleInput(tester);
+      expect(find.text('Lämna utan att spara?'), findsNothing);
+      expect(find.byType(AnalysisWorkspace), findsNothing);
+      expect(
+        (await GlideTestRepository(fixture.database)
+                .getTestById(fixture.testId))!
+            .notes,
+        'Sista raden i spåret',
+      );
+      await fixture.open(tester);
+      expect(find.text('Sista raden i spåret'), findsOneWidget);
+      await _unmount(tester);
+    },
+  );
+
+  testWidgets('failed note autosave keeps text, guards leaving and can retry', (
+    tester,
+  ) async {
+    final fixture = await _Fixture.create();
+    addTearDown(fixture.dispose);
+    await fixture.open(tester, pushed: true);
+    await fixture.database.customStatement(
+      "CREATE TRIGGER fail_notes BEFORE UPDATE ON stored_glide_test BEGIN SELECT RAISE(ABORT, 'save failure'); END;",
+    );
+    await tester.tap(find.text('Lägg till anteckning'));
+    await _settleInput(tester);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Anteckningar om testet'),
+      'Behåll utkastet',
+    );
+    await tester.pump(const Duration(milliseconds: 750));
+    await _settleInput(tester);
+    expect(
+      find.text('Kunde inte spara. Texten finns kvar. Försök igen.'),
+      findsOneWidget,
+    );
+    await tester.binding.handlePopRoute();
+    await _settleInput(tester);
+    expect(find.text('Lämna utan att spara?'), findsOneWidget);
+    await tester.tap(find.text('Fortsätt skriva'));
+    await _settleInput(tester);
+    expect(
+      find.widgetWithText(TextFormField, 'Behåll utkastet'),
+      findsOneWidget,
+    );
+    await fixture.database.customStatement('DROP TRIGGER fail_notes');
+    await tester.ensureVisible(find.text('Försök igen'));
+    await tester.tap(find.text('Försök igen'));
+    await _settleInput(tester);
+    expect(
+      (await GlideTestRepository(fixture.database).getTestById(fixture.testId))!
+          .notes,
+      'Behåll utkastet',
+    );
+    expect(find.text('Sparat automatiskt'), findsOneWidget);
+    await _unmount(tester);
+  });
+
+  testWidgets(
+    'blur and app backgrounding flush notes without waiting for debounce',
+    (tester) async {
+      final fixture = await _Fixture.create();
+      addTearDown(fixture.dispose);
+      await fixture.open(tester);
+      await tester.tap(find.text('Lägg till anteckning'));
+      await _settleInput(tester);
+      final field = find.widgetWithText(
+        TextFormField,
+        'Anteckningar om testet',
+      );
+      await tester.enterText(field, 'Sparat vid fokusbyte');
+      FocusManager.instance.primaryFocus!.unfocus();
+      await _settleInput(tester);
+      final repository = GlideTestRepository(fixture.database);
+      expect(
+        (await repository.getTestById(fixture.testId))!.notes,
+        'Sparat vid fokusbyte',
+      );
+      await tester.enterText(field, 'Sparat vid appbyte');
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await _settleInput(tester);
+      expect(
+        (await repository.getTestById(fixture.testId))!.notes,
+        'Sparat vid appbyte',
+      );
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _unmount(tester);
+    },
+  );
+
+  testWidgets('new run saves notes without requiring a separate done tap', (
+    tester,
+  ) async {
+    final fixture = await _Fixture.create();
+    addTearDown(fixture.dispose);
+    await fixture.open(tester);
+    await tester.tap(find.text('Lägg till anteckning'));
+    await _settleInput(tester);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Anteckningar om testet'),
+      'Redo för nästa åk',
+    );
+    final newRun = find.widgetWithText(FilledButton, 'Nytt åk');
+    expect(tester.widget<FilledButton>(newRun).onPressed, isNotNull);
+    await tester.tap(newRun);
+    await _settleInput(tester);
+    expect(
+      (await GlideTestRepository(fixture.database).getTestById(fixture.testId))!
+          .notes,
+      'Redo för nästa åk',
+    );
+    expect(_viewModel(tester).notesEditor.isEditing, isFalse);
+    expect(fixture.location.checkCount, 1);
     await _unmount(tester);
   });
 
@@ -445,7 +690,7 @@ void main() {
     await tester.tap(find.byTooltip('Redigera testnamn'));
     await _settleInput(tester);
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Anteckningar om testet'),
+      find.widgetWithText(TextFormField, 'Testnamn'),
       'Utkast',
     );
     await tester.binding.handlePopRoute();
@@ -566,7 +811,7 @@ void main() {
 
   for (final runCount in [0, 1]) {
     testWidgets(
-      'long notes can expand and edit the complete text with $runCount runs',
+      'long notes show and edit the complete text with $runCount runs',
       (tester) async {
         tester.view.physicalSize = const Size(360, 740);
         tester.view.devicePixelRatio = 1;
@@ -599,12 +844,11 @@ void main() {
           await _settleInput(tester);
         }
 
-        await revealAndTap(find.text('Visa hela anteckningen'));
-        expect(find.text('Visa mindre'), findsOneWidget);
+        expect(find.text('Visa hela anteckningen'), findsNothing);
+        expect(find.text('Visa mindre'), findsNothing);
         expect(tester.widget<Text>(find.text(notes)).maxLines, isNull);
         expect((await repository.getTestById(fixture.testId))!.notes, notes);
 
-        await revealAndTap(find.text('Visa mindre'));
         await revealAndTap(find.text('Redigera'));
         final field = find.widgetWithText(
           TextFormField,
@@ -612,7 +856,7 @@ void main() {
         );
         expect(tester.widget<TextFormField>(field).controller!.text, notes);
         await tester.enterText(field, 'Kort anteckning');
-        await revealAndTap(find.widgetWithText(FilledButton, 'Spara'));
+        await revealAndTap(find.text('Klar'));
         expect(find.text('Kort anteckning'), findsOneWidget);
         expect(find.text('Visa hela anteckningen'), findsNothing);
         expect(

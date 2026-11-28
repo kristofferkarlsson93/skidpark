@@ -1,11 +1,11 @@
-# SkidPark TODO
+# Glidlabbet TODO
 
 ## Product direction and validation
 
 - [x] Update project dependencies, including Flutter.
 - [x] Apply the Flutter/Dart and Gradle security patches and restrict bundled example data to the single public example. Local recordings and feedback stay under the Git-ignored `user_data/` directory.
 - [x] Refresh compatible Pub dependencies, preserve the local iOS sensor timestamp patch, and retain strict validation of compressed sensor data.
-- [ ] Upgrade the Android build toolchain to Gradle 9, AGP 9, and the compatible Kotlin version when a stable Flutter release supports that combination.
+- [ ] Plan a coordinated Flutter 3.50+, Gradle 9, AGP 9 and Kotlin 2.4 migration. Flutter 3.50.1 requires at least Gradle 9.3.1, AGP 9.1.1 and Kotlin 2.4.10; keep the verified Flutter 3.47.9 / Android 8.x combination until that larger migration is scheduled.
 - [ ] Collect exported glide-test data and feedback from pilot users.
 - [ ] Evaluate whether the app’s current approach solves the core problem reliably, based on pilot data.
 - [ ] Assess whether phone GPS and motion sensors provide sufficient accuracy for meaningful relative ski-glide comparisons, or whether the measurement approach should be reconsidered.
@@ -15,7 +15,7 @@
 - [ ] Run the downward-camera feasibility test on roller skis and asphalt: record the ground at 60 or 120 fps, include measured visual gates, and determine whether optical flow is stable before building camera support into the app.
 - [ ] If the camera signal is promising, prototype synchronized logging of video timestamps, GPS, accelerometer, gyroscope, and rotation vector. Use phone orientation to separate hand rotation from forward acceleration.
 - [ ] Repeat the A–A and camera tests on snow when conditions allow; success on textured asphalt is only a best-case indication for optical flow.
-- [ ] Validate the working name “SkidPark” against domains and trademarks before a public launch.
+- [ ] Complete and document domain and trademark checks for “Glidlabbet” before a public launch.
 - [x] Make glide testing the primary workflow and ski inventory a supporting feature.
 
 ## Improvements if we continue in the current direction
@@ -45,7 +45,21 @@
 - [ ] Preserve ski notes in export/import and define whether exports also retain archived state and original creation dates; current exports are not complete ski backups.
 - [ ] Await create/edit/delete/export writes and show recoverable errors before discarding drafts. Replace `async void` at persistence boundaries with awaitable operations.
 - [ ] Add explicit error/missing-data states to analysis streams, including corrupted stored sensor blobs and deleted tests.
-- [ ] Replace the local sibling-repository sensor override with a reproducible pinned source once the timestamp fix is available upstream.
+- [x] Replace the local sibling-repository sensor override with a reproducible pinned fork commit while the timestamp fix awaits upstream release.
+
+## UI polish
+
+- [ ] Verify the field-feedback UX fixes on Android and iPhone with gloves: fixed `Lägg till` action above the keyboard, full notes, autosave on pause/blur/back/app switching, and recovery with `Ångra ändringar` before leaving the test.
+
+- [ ] Prevent the final distance-axis label from overlapping its neighboring tick
+  in the comparison graph (seen at 160/170 m in the Android example test).
+
+## Feedback delivery checks
+
+- [ ] Verify feedback on physical Android and iPhone: recipient, editable body,
+  JSON attachment, send/cancel, unavailable email, export fallback, and iPad
+  share-sheet placement. Check large test attachments against mail size limits.
+- [ ] Replace the shared feedback address when the Glidlabbet mailbox is ready.
 
 ## Before public distribution
 

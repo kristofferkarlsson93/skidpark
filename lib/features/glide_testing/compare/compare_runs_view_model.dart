@@ -3,20 +3,23 @@ import 'dart:developer';
 
 import 'package:flutter/cupertino.dart';
 import 'package:skidpark/common/database/database.dart';
+import 'package:skidpark/common/database/models/exported_glide_test.dart';
 import 'package:skidpark/common/database/repository/glide_test_repository.dart';
 import 'package:skidpark/common/database/repository/test_run_repository.dart';
 import 'package:skidpark/features/glide_testing/compare/models/analysis_page.dart';
 import 'package:skidpark/features/glide_testing/compare/models/enriched_test_run.dart';
 import 'package:skidpark/features/glide_testing/compare/services/average_per_ski_calculator.dart';
-import 'package:skidpark/features/glide_testing/compare/services/glide_test_export_service.dart';
 import 'package:skidpark/features/glide_testing/compare/services/release_point_analysis.dart';
 import 'package:skidpark/features/glide_testing/compare/services/run_data_processor.dart';
 import 'package:skidpark/features/glide_testing/compare/widgets/release_point_analysis/release_point_controls.dart';
 import 'package:skidpark/features/glide_testing/models/decoded_test_run.dart';
 
+import 'test_notes_view_model.dart';
+
 class CompareRunsViewModel extends ChangeNotifier {
   final TestRunRepository _testRunRepository;
   final GlideTestRepository _glideTestRepository;
+  late final TestNotesViewModel notesEditor;
 
   StreamSubscription? _runsSubscription;
   StreamSubscription? _glideTestSubscription;
@@ -72,8 +75,14 @@ class CompareRunsViewModel extends ChangeNotifier {
   bool _isEditingDetails = false;
   bool _hasUnsavedDetails = false;
   bool _isSavingDetails = false;
-  bool get isEditingDetails => _isEditingDetails;
-  bool get hasUnsavedDetails => _hasUnsavedDetails;
+  bool get isEditingTitle => _isEditingDetails;
+  bool get isEditingDetails =>
+      _isEditingDetails ||
+      notesEditor.isEditing ||
+      notesEditor.hasUnsavedChanges ||
+      notesEditor.isSaving;
+  bool get hasUnsavedDetails =>
+      _hasUnsavedDetails || notesEditor.hasUnsavedChanges;
   bool get isSavingDetails => _isSavingDetails;
 
   void beginEditingDetails() {
@@ -88,21 +97,19 @@ class CompareRunsViewModel extends ChangeNotifier {
   }
 
   void cancelEditingDetails() {
+    notesEditor.discardUnsavedChanges();
     _isEditingDetails = false;
     _hasUnsavedDetails = false;
     notifyListeners();
   }
 
-  Future<void> saveDetails({
-    required String title,
-    required String notes,
-  }) async {
+  Future<void> saveTitle(String title) async {
     if (_isSavingDetails) return;
     _isSavingDetails = true;
     notifyListeners();
     try {
       final id = _glideTest!.id;
-      await _glideTestRepository.updateDetails(id, title: title, notes: notes);
+      await _glideTestRepository.updateTitle(id, title);
       _glideTest = await _glideTestRepository.getTestById(id);
       _isEditingDetails = false;
       _hasUnsavedDetails = false;
@@ -153,6 +160,8 @@ class CompareRunsViewModel extends ChangeNotifier {
   }) : _testRunRepository = testRunRepository,
        _glideTestRepository = glideTestRepository {
     log("Starting CompareRunsViewModel for glideTest $glideTestId");
+    notesEditor = TestNotesViewModel(glideTestRepository, glideTestId)
+      ..addListener(notifyListeners);
     _listenToGlideTest(glideTestId);
     _listenToRuns(glideTestId);
     _selectedSkisSubscription = _glideTestRepository
@@ -246,9 +255,10 @@ class CompareRunsViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void exportAllGlideTestData() async {
-    final data = await _glideTestRepository.exportRelatedData(_glideTest!.id);
-    GlideTestExportService.exportAndShare(data);
+  Future<ExportedGlideTest> exportAllGlideTestData() {
+    final test = _glideTest;
+    if (test == null) throw StateError('Testet är inte tillgängligt.');
+    return _glideTestRepository.exportRelatedData(test.id);
   }
 
   String calculateRunLabel(EnrichedTestRun run) {
@@ -284,6 +294,7 @@ class CompareRunsViewModel extends ChangeNotifier {
           final sensorFusionChanged =
               _glideTest?.useSensorFusion != test.useSensorFusion;
           _glideTest = test;
+          notesEditor.updateSavedNotes(test.notes);
           if (sensorFusionChanged) {
             _recalculate();
             if (_useAverageView) {
@@ -381,6 +392,8 @@ class CompareRunsViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    notesEditor.removeListener(notifyListeners);
+    notesEditor.dispose();
     _runsSubscription?.cancel();
     _glideTestSubscription?.cancel();
     _selectedSkisSubscription?.cancel();

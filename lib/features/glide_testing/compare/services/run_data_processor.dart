@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:geolocator/geolocator.dart';
 import 'package:skidpark/features/glide_testing/compare/services/speed_kalman_filter.dart';
+
 import '../../test_runs/models/raw_accelerometer_event.dart';
 import '../models/calculated_position.dart';
 import 'low_pass_filter.dart';
@@ -359,17 +360,27 @@ class RunDataProcessor {
       return pAfter;
     }
 
-    // Where between the 2 points should the new be added. Example: at 30% of the distance
     final fraction = (targetDist - pBefore.distanceTraveled) / segmentLength;
+    final startSpeed = math.max(0.0, pBefore.speed);
+    final endSpeed = math.max(0.0, pAfter.speed);
 
-    final interpolatedSpeed =
-        pBefore.speed + (pAfter.speed - pBefore.speed) * fraction;
-
-    final timeDiffMs = pAfter.timestamp
+    // Trapezoidal distance integration assumes constant acceleration between
+    // samples. Under that assumption, squared speed is linear in distance.
+    // Use the same nonnegative speeds as the distance calculation (m/s).
+    final interpolatedSpeed = math.sqrt(
+      (1 - fraction) * startSpeed * startSpeed + fraction * endSpeed * endSpeed,
+    );
+    // Distance = average speed * time. This form also works at constant speed
+    // and when accelerating from rest, without dividing by acceleration.
+    final speedSum = startSpeed + interpolatedSpeed;
+    final timeFraction = speedSum > 0
+        ? fraction * (startSpeed + endSpeed) / speedSum
+        : fraction;
+    final timeDiffMicroseconds = pAfter.timestamp
         .difference(pBefore.timestamp)
-        .inMilliseconds;
+        .inMicroseconds;
     final interpolatedTime = pBefore.timestamp.add(
-      Duration(milliseconds: (timeDiffMs * fraction).round()),
+      Duration(microseconds: (timeDiffMicroseconds * timeFraction).round()),
     );
 
     return CalculatedPosition(interpolatedSpeed, interpolatedTime, targetDist);

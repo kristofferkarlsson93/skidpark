@@ -17,6 +17,7 @@ class QuickAddSki extends StatelessWidget {
     this.nameHelperText,
     this.submitLabel = 'Lägg till',
     this.cancelLabel = 'Avbryt',
+    this.showActions = true,
   }) : assert(
          !showBrandAndModel || brandAndModelController != null,
          'A brandAndModelController is required when the field is shown.',
@@ -32,6 +33,7 @@ class QuickAddSki extends StatelessWidget {
   final String? nameHelperText;
   final String submitLabel;
   final String cancelLabel;
+  final bool showActions;
   final VoidCallback onNameChanged;
   final VoidCallback onOpen;
   final VoidCallback onCancel;
@@ -116,22 +118,24 @@ class QuickAddSki extends StatelessWidget {
               },
             ),
           ],
-          const SizedBox(height: 14),
-          Wrap(
-            alignment: WrapAlignment.end,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              TextButton(
-                onPressed: isSaving ? null : onCancel,
-                child: Text(cancelLabel),
-              ),
-              FilledButton(
-                onPressed: isSaving ? null : onSave,
-                child: Text(isSaving ? 'Lägger till…' : submitLabel),
-              ),
-            ],
-          ),
+          if (showActions) ...[
+            const SizedBox(height: 14),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                TextButton(
+                  onPressed: isSaving ? null : onCancel,
+                  child: Text(cancelLabel),
+                ),
+                FilledButton(
+                  onPressed: isSaving ? null : onSave,
+                  child: Text(isSaving ? 'Lägger till…' : submitLabel),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

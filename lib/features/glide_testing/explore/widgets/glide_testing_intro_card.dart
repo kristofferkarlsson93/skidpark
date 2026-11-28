@@ -89,7 +89,7 @@ class GlideTestingIntroCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'SkidPark samlar in sensordata under åket och gör det möjligt '
+                'Glidlabbet samlar in sensordata under åket och gör det möjligt '
                 'att jämföra flera glidåk.',
               ),
               SizedBox(height: 20),

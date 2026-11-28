@@ -66,6 +66,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(await database.select(database.storedSki).get(), hasLength(1));
+    await tester.tap(find.widgetWithText(TextButton, 'Klar'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Skapa test'));
     await tester.pumpAndSettle();
 
@@ -84,8 +86,7 @@ void main() {
       find.widgetWithText(TextFormField, 'Anteckningar om testet'),
       'Kall nysnö',
     );
-    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Spara'));
-    await tester.tap(find.widgetWithText(FilledButton, 'Spara'));
+    await tester.pump(const Duration(milliseconds: 750));
     await tester.pumpAndSettle();
     final updatedTest = await database
         .select(database.storedGlideTest)

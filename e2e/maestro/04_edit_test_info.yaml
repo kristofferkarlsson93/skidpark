@@ -31,9 +31,9 @@ tags:
 - inputText: "12345"
 - scrollUntilVisible:
     element:
-      text: "Spara"
+      text: "Klar"
     direction: DOWN
-- tapOn: "Spara"
+- tapOn: "Klar"
 - assertVisible: "[\\s\\S]*12345[\\s\\S]*"
 - back
 - tapOn: "Infotest[\\s\\S]*"
@@ -63,38 +63,38 @@ tags:
 - tapOn: "Spara"
 - assertVisible: "Nysnotest"
 
-# Både Avbryt och tillbaka-dialogen ska bevara den sparade anteckningen.
+# Anteckningar sparas automatiskt och hela redigeringen kan ångras.
 - tapOn:
     id: "test-info-edit-notes"
 - eraseText: 5
 - inputText: "54321"
 - hideKeyboard
-- tapOn: "Avbryt"
+- extendedWaitUntil:
+    visible: "Sparat automatiskt"
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "Ångra ändringar"
+    direction: DOWN
+- tapOn: "Ångra ändringar"
 - assertVisible: "[\\s\\S]*12345[\\s\\S]*"
-- assertNotVisible: "[\\s\\S]*54321[\\s\\S]*"
+- tapOn: "Klar"
 - tapOn:
     id: "test-info-edit-notes"
 - eraseText: 5
 - inputText: "98765"
 - hideKeyboard
 - back
-- assertVisible: "Lämna utan att spara?"
-- tapOn: "Fortsätt skriva"
-- assertVisible: "98765"
-- hideKeyboard
-- back
-- assertVisible: "Lämna utan att spara?"
-- tapOn: "Lämna"
 - tapOn: "Nysnotest[\\s\\S]*"
-- assertVisible: "[\\s\\S]*12345[\\s\\S]*"
-- assertNotVisible: "[\\s\\S]*98765[\\s\\S]*"
+- assertVisible: "[\\s\\S]*98765[\\s\\S]*"
 
-# En sparad anteckning kan också rensas.
+# En sparad anteckning kan också rensas och ångras tills testet lämnas.
 - tapOn:
     id: "test-info-edit-notes"
 - eraseText: 5
-- tapOn: "Spara"
-- assertVisible: "Lägg till anteckning"
+- hideKeyboard
+- tapOn: "Klar"
+- assertVisible: "Ångra ändringar"
 - back
 - tapOn: "Nysnotest[\\s\\S]*"
 - assertVisible: "Lägg till anteckning"
@@ -143,13 +143,13 @@ tags:
 - tapOn: "Lägg till"
 - scrollUntilVisible:
     element:
-      text: "Stäng"
+      text: "Klar"
     direction: DOWN
-- tapOn: "Stäng"
+- tapOn: "Klar"
 - tapOn: "Infoskida"
 - tapOn: "Spara skidurval"
 
-# Utkastet överlever flikbyte. Inspelat åk och skidurval finns kvar.
+# Automatisk sparning överlever flikbyte. Inspelat åk och skidurval finns kvar.
 - tapOn:
     id: "test-info-edit-notes"
 - inputText: "2026-10-30 08:15 -5"
@@ -159,7 +159,7 @@ tags:
 - assertVisible: "Åk 1 - Infoskida[\\s\\S]*"
 - tapOn: "Testet[\\s\\S]*"
 - assertVisible: "2026-10-30 08:15 -5"
-- tapOn: "Spara"
+- tapOn: "Klar"
 - stopApp
 - launchApp
 - extendedWaitUntil:

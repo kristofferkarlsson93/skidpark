@@ -49,6 +49,60 @@ void main() {
     expect(result?.skiIds, [1, 2, 3, 4, 5, 6]);
   });
 
+  testWidgets('quick add owns the fixed action above a small phone keyboard', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetViewInsets);
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    GlideTestCandidate? result;
+    for (var index = 1; index <= 6; index++) {
+      await database
+          .into(database.storedSki)
+          .insert(StoredSkiCompanion.insert(name: 'SP$index'));
+    }
+    await tester.pumpWidget(
+      _TestApp(database: database, onResult: (value) => result = value),
+    );
+    await tester.tap(find.text('Öppna formulär'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Lägg till ny skida'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Lägg till ny skida'));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pumpAndSettle();
+    final add = find.widgetWithText(FilledButton, 'Lägg till');
+    expect(add.hitTestable(), findsOneWidget);
+    expect(tester.getBottomRight(add).dy, lessThanOrEqualTo(440));
+    expect(find.text('Skapa test'), findsNothing);
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    expect(result, isNull);
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Skidans namn'),
+      'Ny skida',
+    );
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    expect(
+      (await SkiRepository(database).getActiveSkis()).last.name,
+      'Ny skida',
+    );
+    expect(result, isNull);
+    await tester.tap(find.widgetWithText(TextButton, 'Klar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Skapa test'));
+    await tester.pumpAndSettle();
+    expect(result!.skiIds, hasLength(7));
+  });
+
   testWidgets('adds multiple real skis without leaving the test form', (
     tester,
   ) async {
@@ -96,7 +150,8 @@ void main() {
     final skis = await SkiRepository(database).getActiveSkis();
     expect(skis.map((ski) => ski.name), ['Inte vald', 'SP1', 'SP2']);
 
-    await tester.tap(find.widgetWithText(TextButton, 'Avbryt'));
+    await tester.tap(find.widgetWithText(TextButton, 'Klar'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Skapa test'));
     await tester.pumpAndSettle();
     expect(result?.skiIds, [2, 3]);

@@ -1,6 +1,6 @@
 # Aktuella produkt- och UX-beslut
 
-Det här är den kanoniska sammanfattningen av SkidParks nuvarande
+Det här är den kanoniska sammanfattningen av Glidlabbets nuvarande
 produktinriktning. Använd den för att slippa återöppna redan fattade beslut i
 nya diskussioner. Uppdatera den när ett beslut faktiskt ändras, inte för varje
 ny skiss eller tillfällig implementation.
@@ -20,15 +20,18 @@ Statusmarkeringar:
   ska inte påstå att den automatiskt väljer rätt eller bästa skida.
 - **Beslutat:** Resultatet ska vara granskningsbart. Användaren tolkar kurvor,
   mätvärden och datakvalitet och gör själv den slutliga bedömningen.
-- **Arbetsantagande:** `SkidPark` fungerar som paraplynamn med beskrivningen
-  `Glidtester för längdskidåkare`. Namnet är inte domän- eller
-  varumärkesvaliderat.
+- **Beslutat:** Appen heter `Glidlabbet`, med beskrivningen
+  `Glidtester för längdskidåkare`. Tidigare arbetsnamn var `SkidPark`.
+  Domän- och varumärkesvalidering är inte dokumenterad.
+  Tekniska paket-id:n, databasnamn och Git-repo behåller sina befintliga namn
+  för att bevara installationernas identitet och data.
 
 ## Informationsarkitektur
 
 - **Beslutat:** Huvudnavigationen är `Tester`, `Skidor`, `Mer`, i den ordningen.
   Appen öppnas på `Tester`.
-- **Beslutat:** `GlidLabbet` används inte som konkurrerande produktområde.
+- **Beslutat:** `Glidlabbet` är appnamnet, inte ett separat produktområde
+  i navigationen.
 - **Beslutat:** Samma test- och analysarbetsyta används hemma, under träning och
   inför tävling. Produkten inför inte separata hemma-/spårlägen.
 - **Beslutat:** Ett test har inga obligatoriska faser som förberett, aktivt eller
@@ -82,7 +85,9 @@ Statusmarkeringar:
   är valda från början och undantagen klickas ur.
 - **Beslutat:** Snabbvalen är `Alla`, `Ingen` och `Senaste testet`.
 - **Beslutat:** Nya skidor kan skapas direkt i testflödet, sparas i den riktiga
-  skidparken och väljs automatiskt. Flera kan skapas efter varandra.
+  skidparken och väljs automatiskt. Flera kan skapas efter varandra. När
+  snabbformuläret är öppet visar den fasta knappraden `Lägg till` och `Klar`;
+  `Skapa test` eller `Spara skidurval` visas först när snabbformuläret stängs.
 - **Beslutat:** När testet har skapats öppnas testarbetsytan utan att inspelning
   startar automatiskt.
 - **Beslutat:** Vid `Nytt åk` visas testets valda skidor först, men användaren kan
@@ -112,13 +117,24 @@ Statusmarkeringar:
   nederdelens innehåll för att ge åklistan mer plats. Grafen behåller sina
   60 procent av arbetsytan. Skrolla tillbaka upp i nederdelen för att nå flikarna.
 - **Beslutat:** `Testet` visar testnamn och allmänna anteckningar, som kan
-  redigeras direkt med `Spara` och `Avbryt`. Guiden ligger under informationen
+  redigeras direkt. Testnamnet använder `Spara` och `Avbryt`. Anteckningar
+  öppnas med `Redigera` och sparas automatiskt efter en kort skrivpaus, vid
+  fokusbyte och när testet lämnas. `Klar` avslutar redigeringen utan ett separat
+  sparsteg. `Nytt åk` sparar och avslutar också redigeringen direkt.
+  Misslyckad sparning behåller utkastet och erbjuder nytt försök;
+  osparad text kräver bekräftelse innan den lämnas. `Ångra ändringar`
+  återställer hela anteckningen från före den senaste redigeringen, även efter
+  flera automatiska sparningar och efter `Klar`, tills testet lämnas eller en
+  ny redigering börjar. Detta är återställning av en redigering, inte beständig
+  versionshistorik. Guiden ligger under informationen
   och är inledningsvis hopfälld när åk finns. Anteckningar per åk är uppskjutna.
 - **Beslutat:** Testinformationen samlar skidurval, anteckningar och guide. Skidurvalet
   visas före anteckningarna. Tomma anteckningar visas som `Lägg till anteckning`,
-  utan stor tom textruta. Sparad text visas direkt, med högst tre rader och
-  `Visa hela anteckningen`/`Visa mindre` när texten är längre. All text finns kvar
-  vid redigering och sparning. Namn och anteckningar redigeras inline.
+  utan stor tom textruta. Sparad text visas i sin helhet utan utfällning; långa
+  anteckningar skrollas med testinformationen. All text finns kvar vid
+  redigering och sparning. Under redigering växer anteckningsfältet till högst
+  sex rader och längre text skrollas inne i fältet, även med tangentbordet öppet.
+  Namn och anteckningar redigeras separat inline.
   Guiden ligger kvar under `Testet`; ingen fjärde flik eller flytt till ⋮ införs.
 - **Beslutat:** Före anteckningarna visar `Skidor i testet` ett kompakt urval
   och knappen `Ändra skidor`. Den öppnar en separat vy för enbart skidurvalet,
@@ -164,3 +180,17 @@ Statusmarkeringar:
   Den separata provvyn under `Mer` är borttagen. Styrningen används direkt i
   test- och inspelningsflödet. Kvarvarande enhetskontroller finns i
   [TODO.md](../../TODO.md).
+
+## Feedback och delning
+
+- **Beslutat:** Testets ⋮-meny har `Skicka test till Glidlabbet` och separat
+  `Exportera test`. Före feedback med test visas vad filen innehåller:
+  alla åk, GPS-positioner, tidpunkter, sensordata, anteckningar och
+  enhetsinformation. Användaren fortsätter till ett förifyllt mejl med filen
+  bifogad, granskar och skickar själv. Inget skickas automatiskt.
+- **Beslutat:** `Mer` har `Skicka feedback` utan testbilaga och hänvisar till
+  testets meny för feedback med test. Ingen separat testväljare införs där.
+- **Beslutat:** Förifylld feedback innehåller appversion, bygge, operativsystem
+  och telefonmodell. Feedback om test frågar vad användaren såg i spåret och
+  hur det stämde med appens resultat, gärna med åknummer. Om mejlet inte kan
+  öppnas erbjuds kopiering av kontaktadressen och, för test, vanlig export.

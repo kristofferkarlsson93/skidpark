@@ -210,6 +210,7 @@ class _TestSkiSelectionFormState extends State<TestSkiSelectionForm> {
   String? _emptyAsNull(String value) => value.isEmpty ? null : value;
 
   Future<void> _submitForm() async {
+    if (_isQuickAddOpen) return;
     setState(() => _showSelectionError = _selectedSkiIds.isEmpty);
     final isValid = widget.validate?.call() ?? true;
     if (_selectedSkiIds.isEmpty || !isValid) return;
@@ -289,12 +290,14 @@ class _TestSkiSelectionFormState extends State<TestSkiSelectionForm> {
                         ),
                       Row(
                         children: [
-                          if (_isEditing) ...[
+                          if (_isQuickAddOpen || _isEditing) ...[
                             TextButton(
-                              onPressed: _isSaving
+                              onPressed: _isSaving || _isAddingSki
                                   ? null
+                                  : _isQuickAddOpen
+                                  ? _closeQuickAdd
                                   : () => Navigator.pop(context),
-                              child: const Text('Avbryt'),
+                              child: Text(_isQuickAddOpen ? 'Klar' : 'Avbryt'),
                             ),
                             const SizedBox(width: 12),
                           ],
@@ -302,9 +305,15 @@ class _TestSkiSelectionFormState extends State<TestSkiSelectionForm> {
                             child: FilledButton(
                               onPressed: _isSaving || _isAddingSki
                                   ? null
+                                  : _isQuickAddOpen
+                                  ? _addSki
                                   : _submitForm,
                               child: Text(
-                                _isSaving ? 'Sparar…' : widget.submitLabel,
+                                _isSaving || _isAddingSki
+                                    ? 'Sparar…'
+                                    : _isQuickAddOpen
+                                    ? 'Lägg till'
+                                    : widget.submitLabel,
                               ),
                             ),
                           ),
@@ -454,6 +463,7 @@ class _TestSkiSelectionFormState extends State<TestSkiSelectionForm> {
           ),
         const SizedBox(height: 16),
         QuickAddSki(
+          showActions: false,
           cancelLabel: _isEditing ? 'Stäng' : 'Avbryt',
           isOpen: _isQuickAddOpen,
           isSaving: _isAddingSki,

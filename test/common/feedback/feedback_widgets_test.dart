@@ -1,0 +1,106 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_email_sender_method_channel/flutter_email_sender_method_channel.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:skidpark/common/feedback/feedback_fallback_dialog.dart';
+import 'package:skidpark/features/more_page/screens/more_page.dart';
+
+void main() {
+  testWidgets(
+    'fallback remains readable and actionable on small screens with large text',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      bool? exportChosen;
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () async => exportChosen =
+                    await showFeedbackFallback(context, hasAttachment: true),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.widget<AlertDialog>(find.byType(AlertDialog)).scrollable,
+        isTrue,
+      );
+      expect(find.text('Exportera test').hitTestable(), findsOneWidget);
+      await tester.tap(find.text('Exportera test'));
+      await tester.pumpAndSettle();
+      expect(exportChosen, isTrue);
+    },
+  );
+
+  testWidgets(
+    'general feedback prevents duplicate composers and recovers after cancellation',
+    (tester) async {
+      PackageInfo.setMockInitialValues(
+        appName: 'Glidlabbet',
+        packageName: 'skidpark',
+        version: '1.0.0',
+        buildNumber: '7',
+        buildSignature: '',
+      );
+      MethodChannelFlutterEmailSender.registerWith();
+      const channel = MethodChannel('flutter_email_sender');
+      final composer = Completer<String>();
+      var composeCount = 0;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        if (call.method == 'getCapabilities') return {'canSend': true};
+        composeCount++;
+        return composer.future;
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        ),
+      );
+      await tester.pumpWidget(const MaterialApp(home: MorePage()));
+      await tester.tap(find.text('Skicka feedback'));
+      await tester.pumpAndSettle();
+      expect(composeCount, 1);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Skicka feedback'),
+            )
+            .onPressed,
+        isNull,
+      );
+      await tester.tap(find.text('Skicka feedback'));
+      await tester.pump();
+      expect(composeCount, 1);
+      composer.complete('cancelled');
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Skicka feedback'),
+            )
+            .onPressed,
+        isNotNull,
+      );
+    },
+  );
+}

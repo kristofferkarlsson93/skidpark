@@ -46,7 +46,7 @@ tags:
 - tapOn: "Testet[\\s\\S]*"
 - assertVisible: "Så gör du ett glidtest[\\s\\S]*"
 - assertVisible: "GPS-test"
-- assertVisible: "Anteckningar om testet"
+- assertVisible: "Lägg till anteckning"
 - tapOn: "Släppunkt[\\s\\S]*"
 - assertVisible: "Graf med 1 åk"
 - tapOn: "Översikt[\\s\\S]*"

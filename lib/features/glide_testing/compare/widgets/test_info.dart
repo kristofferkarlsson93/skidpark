@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../compare_runs_view_model.dart';
 import 'glide_test_guide.dart';
 import 'test_skis_section.dart';
+import 'test_notes.dart';
 
 class TestInfo extends StatelessWidget {
   const TestInfo({super.key});
@@ -22,35 +23,27 @@ class TestInfoEditor extends StatefulWidget {
 class _TestInfoEditorState extends State<TestInfoEditor> {
   final _formKey = GlobalKey<FormState>();
   final _title = TextEditingController();
-  final _notes = TextEditingController();
   final _titleFocus = FocusNode();
-  final _notesFocus = FocusNode();
   String? _saveError;
 
   @override
   void dispose() {
     _title.dispose();
-    _notes.dispose();
     _titleFocus.dispose();
-    _notesFocus.dispose();
     super.dispose();
   }
 
-  void _edit(CompareRunsViewModel model, {bool notesFirst = false}) {
+  void _edit(CompareRunsViewModel model) {
     _title.text = model.testTitle;
-    _notes.text = model.glideTest?.notes ?? '';
     setState(() => _saveError = null);
     model.beginEditingDetails();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) (notesFirst ? _notesFocus : _titleFocus).requestFocus();
+      if (mounted) _titleFocus.requestFocus();
     });
   }
 
   void _changed(CompareRunsViewModel model) {
-    model.setDetailsChanged(
-      _title.text != model.testTitle ||
-          _notes.text != (model.glideTest?.notes ?? ''),
-    );
+    model.setDetailsChanged(_title.text != model.testTitle);
   }
 
   Future<void> _save(CompareRunsViewModel model) async {
@@ -58,7 +51,7 @@ class _TestInfoEditorState extends State<TestInfoEditor> {
     FocusScope.of(context).unfocus();
     setState(() => _saveError = null);
     try {
-      await model.saveDetails(title: _title.text, notes: _notes.text);
+      await model.saveTitle(_title.text);
     } catch (_) {
       if (mounted) {
         setState(
@@ -74,7 +67,7 @@ class _TestInfoEditorState extends State<TestInfoEditor> {
     final model = context.watch<CompareRunsViewModel>();
     final theme = Theme.of(context);
     final isExample = model.glideTest?.isExample ?? true;
-    if (model.isEditingDetails) {
+    if (model.isEditingTitle) {
       return Form(
         key: _formKey,
         child: Column(
@@ -91,25 +84,6 @@ class _TestInfoEditorState extends State<TestInfoEditor> {
                 validator: (value) => value == null || value.trim().isEmpty
                     ? 'Ange ett testnamn.'
                     : null,
-                onChanged: (_) => _changed(model),
-              ),
-            ),
-            const SizedBox(height: 18),
-            Semantics(
-              identifier: 'test-info-notes-field',
-              child: TextFormField(
-                controller: _notes,
-                focusNode: _notesFocus,
-                enabled: !model.isSavingDetails,
-                decoration: const InputDecoration(
-                  labelText: 'Anteckningar om testet',
-                  hintText: 'Till exempel snöförhållanden, preparering eller sådant du vill komma ihåg.',
-                  alignLabelWithHint: true,
-                ),
-                textCapitalization: TextCapitalization.sentences,
-                keyboardType: TextInputType.multiline,
-                minLines: 3,
-                maxLines: 6,
                 onChanged: (_) => _changed(model),
               ),
             ),
@@ -146,7 +120,6 @@ class _TestInfoEditorState extends State<TestInfoEditor> {
         ),
       );
     }
-    final notes = model.glideTest?.notes;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -165,7 +138,7 @@ class _TestInfoEditorState extends State<TestInfoEditor> {
             if (!isExample)
               IconButton(
                 tooltip: 'Redigera testnamn',
-                onPressed: () => _edit(model),
+                onPressed: model.isEditingDetails ? null : () => _edit(model),
                 icon: const Icon(Icons.edit_outlined),
               ),
           ],
@@ -178,101 +151,7 @@ class _TestInfoEditorState extends State<TestInfoEditor> {
         const SizedBox(height: 12),
         const TestSkisSection(),
         const SizedBox(height: 12),
-        if (notes != null && notes.isNotEmpty)
-          _TestNotesPreview(
-            key: ValueKey(notes),
-            notes: notes,
-            onEdit: isExample ? null : () => _edit(model, notesFirst: true),
-          )
-        else if (!isExample)
-          Semantics(
-            identifier: 'test-info-edit-notes',
-            child: TextButton.icon(
-              onPressed: () => _edit(model, notesFirst: true),
-              icon: const Icon(Icons.add),
-              label: const Text('Lägg till anteckning'),
-            ),
-          )
-        else
-          const Text('Inga anteckningar.'),
-      ],
-    );
-  }
-}
-
-class _TestNotesPreview extends StatefulWidget {
-  final String notes;
-  final VoidCallback? onEdit;
-
-  const _TestNotesPreview({super.key, required this.notes, this.onEdit});
-
-  @override
-  State<_TestNotesPreview> createState() => _TestNotesPreviewState();
-}
-
-class _TestNotesPreviewState extends State<_TestNotesPreview> {
-  static const _previewLines = 3;
-  bool _isExpanded = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text('Anteckningar', style: theme.textTheme.titleMedium),
-              ),
-            ),
-            if (widget.onEdit != null)
-              Semantics(
-                identifier: 'test-info-edit-notes',
-                label: 'Redigera anteckningar om testet',
-                child: TextButton(
-                  onPressed: widget.onEdit,
-                  child: const Text('Redigera'),
-                ),
-              ),
-          ],
-        ),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final textStyle = theme.textTheme.bodyMedium;
-            final painter = TextPainter(
-              text: TextSpan(text: widget.notes, style: textStyle),
-              maxLines: _previewLines,
-              textDirection: Directionality.of(context),
-              textScaler: MediaQuery.textScalerOf(context),
-            )..layout(maxWidth: constraints.maxWidth);
-            final needsExpansion = painter.didExceedMaxLines;
-            painter.dispose();
-
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  widget.notes,
-                  style: textStyle,
-                  maxLines: _isExpanded ? null : _previewLines,
-                  overflow: _isExpanded
-                      ? TextOverflow.visible
-                      : TextOverflow.ellipsis,
-                ),
-                if (needsExpansion)
-                  TextButton(
-                    onPressed: () => setState(() => _isExpanded = !_isExpanded),
-                    child: Text(
-                      _isExpanded ? 'Visa mindre' : 'Visa hela anteckningen',
-                    ),
-                  ),
-              ],
-            );
-          },
-        ),
+        const TestNotes(),
       ],
     );
   }

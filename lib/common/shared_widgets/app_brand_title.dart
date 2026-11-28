@@ -14,7 +14,7 @@ class AppBrandTitle extends StatelessWidget {
         final showName = constraints.maxWidth >= 150 && textScale < 1.3;
 
         return Semantics(
-          label: 'SkidPark',
+          label: 'Glidlabbet',
           excludeSemantics: true,
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -39,7 +39,7 @@ class AppBrandTitle extends StatelessWidget {
                 const SizedBox(width: 10),
                 const Flexible(
                   child: Text(
-                    'SkidPark',
+                    'Glidlabbet',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
