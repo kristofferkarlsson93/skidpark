@@ -21,12 +21,18 @@
 ## Improvements if we continue in the current direction
 
 - [x] Enable local iOS builds, Simulator testing, and installation on an iPhone. See the [build instructions](docs/ios/README.md).
-- [ ] Complete physical iOS checks: denied/reduced location permission, repeated recordings, start/stop/save/cancel/back, screen lock, app switching, calls, sensor interruptions, file import/sharing and iPad layout. Verify gesture selection and countdown, speech/haptics, and restoration of normal screen sleep. Repeat Android short/long volume actions in overview and ski selection.
+- [ ] Complete physical iOS checks: denied/reduced location permission, repeated recordings, start/stop/save/cancel/back, screen lock, app switching, calls, sensor interruptions, file import/sharing and iPad layout. Verify gesture selection and countdown, haptics without spoken or other app audio, and restoration of normal screen sleep. Repeat Android short/long volume actions in overview and ski selection.
 - [x] Limit location services to the recording route, entered after `Nytt åk`.
 - [ ] Measure and reduce battery use during active GPS recording.
 - [x] Let users choose a subset of skis for each test session.
 - [x] Include a real example test in the first-use introduction.
 - [ ] Support testing a ski before and after a change, such as a new structure or wax treatment, while clearly separating runs from before and after the change.
+
+## Deeper run and ski comparison
+
+- [ ] Evaluate the four-tab prototype, calculated-distance intervals and valid run coverage for [Fartskillnad and Åkprofil](docs/product-ux/PRODUCT_DECISIONS.md#fördjupad-jämförelse-av-åk-och-skidor).
+- [ ] Implement Fartskillnad for all selected runs or ski pairs against one reference. Verify the sign, reference swap, and shared coverage against the local 29 November iPhone comparison.
+- [ ] Implement Åkprofil with explicit measurement windows and ranked bullets. Verify ties, missing intervals and per-ski means over the selected runs.
 
 ## Approved addition
 
@@ -49,7 +55,7 @@
 
 ## UI polish
 
-- [ ] Verify the field-feedback UX fixes on Android and iPhone with gloves: fixed `Lägg till` action above the keyboard, full notes, autosave on pause/blur/back/app switching, and recovery with `Ångra ändringar` before leaving the test.
+- [ ] Verify the field-feedback UX fixes on Android and iPhone with gloves: fixed `Lägg till` action above the keyboard, full notes, long-note scrolling and automatic editor positioning above the tabs as the iPhone keyboard opens, autosave on pause/blur/back/app switching, and recovery with `Ångra ändringar` before leaving the test.
 
 - [ ] Prevent the final distance-axis label from overlapping its neighboring tick
   in the comparison graph (seen at 160/170 m in the Android example test).

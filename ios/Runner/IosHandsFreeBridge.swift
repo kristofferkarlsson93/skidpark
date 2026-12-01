@@ -1,4 +1,3 @@
-import AVFoundation
 import CoreMotion
 import Flutter
 import UIKit
@@ -6,7 +5,6 @@ import UIKit
 /// Native iOS controls and display policy. Never records run data.
 final class IosHandsFreeBridge: NSObject, FlutterStreamHandler {
   private lazy var motion = CMMotionManager()
-  private let speech = AVSpeechSynthesizer()
   private var sink: FlutterEventSink?
   private var generation = 0
   private var previousIdleTimerDisabled: Bool?
@@ -14,37 +12,10 @@ final class IosHandsFreeBridge: NSObject, FlutterStreamHandler {
 
   init(messenger: FlutterBinaryMessenger) {
     super.init()
-    speech.usesApplicationAudioSession = false
     FlutterEventChannel(
       name: "com.skidpark.app/ios_hands_free_motion",
       binaryMessenger: messenger
     ).setStreamHandler(self)
-
-    let feedback = FlutterMethodChannel(
-      name: "com.skidpark.app/ios_hands_free_feedback",
-      binaryMessenger: messenger
-    )
-    feedback.setMethodCallHandler { [weak self] call, result in
-      guard let self else { return result(nil) }
-      switch call.method {
-      case "speak":
-        guard let text = call.arguments as? String else {
-          return result(FlutterError(code: "invalid_text", message: nil, details: nil))
-        }
-        self.speech.stopSpeaking(at: .immediate)
-        if UIApplication.shared.applicationState == .active {
-          let utterance = AVSpeechUtterance(string: text)
-          utterance.voice = AVSpeechSynthesisVoice(language: "sv-SE")
-          self.speech.speak(utterance)
-        }
-        result(nil)
-      case "stop":
-        self.speech.stopSpeaking(at: .immediate)
-        result(nil)
-      default:
-        result(FlutterMethodNotImplemented)
-      }
-    }
 
     FlutterMethodChannel(
       name: "com.skidpark.app/ios_recording_display",
@@ -127,7 +98,6 @@ final class IosHandsFreeBridge: NSObject, FlutterStreamHandler {
 
   @objc private func pause() {
     stopMotion()
-    speech.stopSpeaking(at: .immediate)
     restoreIdleTimer()
   }
 
@@ -163,6 +133,5 @@ final class IosHandsFreeBridge: NSObject, FlutterStreamHandler {
     restoreIdleTimer()
     NotificationCenter.default.removeObserver(self)
     motion.stopDeviceMotionUpdates()
-    speech.stopSpeaking(at: .immediate)
   }
 }

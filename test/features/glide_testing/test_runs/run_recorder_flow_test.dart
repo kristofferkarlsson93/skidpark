@@ -641,7 +641,7 @@ class _FakeDataRecorder extends DataRecorder {
 
 class _SilentFeedback implements HandsFreeFeedback {
   @override
-  Future<void> announce(String message) async {}
+  Future<void> signal() async {}
   @override
   Future<void> stop() async {}
 }
@@ -672,7 +672,6 @@ class _IosRecordingFixture {
   bool _disposed = false;
   double time = 0;
   static const motionChannel = 'com.skidpark.app/ios_hands_free_motion';
-  static const feedbackChannel = 'com.skidpark.app/ios_hands_free_feedback';
   static const displayChannel = 'com.skidpark.app/ios_recording_display';
 
   static Future<_IosRecordingFixture> create() async {
@@ -716,10 +715,6 @@ class _IosRecordingFixture {
       if (call.method == 'cancel') listening = false;
       return null;
     });
-    messenger.setMockMethodCallHandler(
-      const MethodChannel(feedbackChannel),
-      (_) async => null,
-    );
     messenger.setMockMethodCallHandler(const MethodChannel(displayChannel), (
       call,
     ) async {
@@ -824,10 +819,6 @@ class _IosRecordingFixture {
     messenger.setMockMethodCallHandler(SystemChannels.platform, null);
     messenger.setMockMethodCallHandler(
       const MethodChannel(motionChannel),
-      null,
-    );
-    messenger.setMockMethodCallHandler(
-      const MethodChannel(feedbackChannel),
       null,
     );
     messenger.setMockMethodCallHandler(

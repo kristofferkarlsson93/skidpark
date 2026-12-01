@@ -479,6 +479,82 @@ void main() {
     await _unmount(tester);
   });
 
+  for (final hasExistingNotes in [false, true]) {
+    testWidgets(
+      'iPhone note editor stays above the tabs as the keyboard opens with existing notes: $hasExistingNotes',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        tester.view.padding = const FakeViewPadding(top: 47, bottom: 34);
+        tester.view.viewPadding = const FakeViewPadding(top: 47, bottom: 34);
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPadding);
+        addTearDown(tester.view.resetViewPadding);
+        addTearDown(tester.view.resetViewInsets);
+        final fixture = await _Fixture.create(runCount: 1);
+        addTearDown(fixture.dispose);
+        final notes = hasExistingNotes
+            ? List.generate(
+                40,
+                (index) => 'Rad ${index + 1}: kall nysnö.',
+              ).join('\n')
+            : '';
+        await GlideTestRepository(fixture.database)
+            .updateNotes(fixture.testId, notes);
+        await fixture.open(tester);
+        await tester.tap(find.widgetWithText(Tab, 'Testet'));
+        await _settleInput(tester);
+        await tester.tap(
+          find.text(hasExistingNotes ? 'Redigera' : 'Lägg till anteckning'),
+        );
+        await _settleInput(tester);
+        final field = find.widgetWithText(
+          TextFormField,
+          'Anteckningar om testet',
+        );
+        final editable = find.descendant(
+          of: field,
+          matching: find.byType(EditableText),
+        );
+        final input = tester.widget<EditableText>(editable);
+        expect(input.focusNode.hasFocus, isTrue);
+
+        // Exercise keyboard animation without helping the app scroll the field.
+        for (final keyboardHeight in [150.0, 330.0]) {
+          tester.view.padding = const FakeViewPadding(top: 47);
+          tester.view.viewInsets = FakeViewPadding(bottom: keyboardHeight);
+          await _settleInput(tester);
+          final fieldBounds = tester.getRect(field);
+          final tabsTop = tester
+              .getTopLeft(find.widgetWithText(Tab, 'Testet'))
+              .dy;
+          final toolbarBottom = tester.getBottomLeft(find.byType(AppBar)).dy;
+          expect(fieldBounds.bottom, lessThanOrEqualTo(tabsTop));
+          expect(fieldBounds.top, greaterThanOrEqualTo(toolbarBottom));
+          expect(field.hitTestable(), findsOneWidget);
+          final renderEditable = tester
+              .state<EditableTextState>(editable)
+              .renderEditable;
+          final caret = renderEditable.getLocalRectForCaret(
+            input.controller.selection.extent,
+          );
+          final caretTop = renderEditable.localToGlobal(caret.topLeft).dy;
+          final caretBottom = renderEditable
+              .localToGlobal(caret.bottomRight)
+              .dy;
+          expect(caretTop, greaterThanOrEqualTo(fieldBounds.top));
+          expect(caretBottom, lessThanOrEqualTo(tabsTop));
+        }
+        expect(input.controller.text, notes);
+        expect(fixture.location.checkCount, 0);
+        expect(tester.takeException(), isNull);
+        await _unmount(tester);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+  }
+
   for (final runCount in [0, 1]) {
     testWidgets(
       'long notes scroll inside the editor with a keyboard and $runCount runs',

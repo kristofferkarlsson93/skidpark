@@ -65,8 +65,10 @@ Statusmarkeringar:
 
 ## Första värde och exempeldata
 
-- **Beslutat:** En ny användare ska kunna utforska ett riktigt exempeltest med
-  två exempelskidor och riktiga exempelåk.
+- **Beslutat:** En ny användare ska kunna utforska ett exempeltest med två
+  exempelskidor och fyra illustrativa åk, två per skida.
+- **Beslutat:** Exempelkurvorna och GPS-positionerna är syntetiska och testet
+  beskriver dem som exempeldata, inte som ett verkligt testresultat.
 - **Beslutat:** Exemplet ska använda samma databasposter, rådata, beräkningar och
   analysskärmar som egna test. Ingen parallell mockprodukt byggs.
 - **Beslutat:** Exempelskidor märks tydligt och visas inte i användarens egen
@@ -134,7 +136,8 @@ Statusmarkeringar:
   anteckningar skrollas med testinformationen. All text finns kvar vid
   redigering och sparning. Under redigering växer anteckningsfältet till högst
   sex rader och längre text skrollas inne i fältet, även med tangentbordet öppet.
-  Namn och anteckningar redigeras separat inline.
+  Fältet skrollas automatiskt in ovanför flikarna vid fokus och när tangentbordet
+  ändrar den tillgängliga ytan. Namn och anteckningar redigeras separat inline.
   Guiden ligger kvar under `Testet`; ingen fjärde flik eller flytt till ⋮ införs.
 - **Beslutat:** Före anteckningarna visar `Skidor i testet` ett kompakt urval
   och knappen `Ändra skidor`. Den öppnar en separat vy för enbart skidurvalet,
@@ -162,6 +165,34 @@ Statusmarkeringar:
 - **Pausat:** En ny visuell layout för själva analysgrafen. Kraven ovan ska
   bevaras när den frågan återupptas.
 
+## Fördjupad jämförelse av åk och skidor
+
+[Mobilprototyp, föreslagen intervallregel och implementationsplan](RUN_COMPARISON_PLAN.md)
+
+- **Beslutat:** Behåll den befintliga fartgrafen som översikt. De första två
+  fördjupningarna att arbeta vidare med är `Fartskillnad` och `Åkprofil`.
+  **Prototyp:** Översikt, Fartskillnad, Åkprofil och Testet som fyra flikar,
+  med gemensamt urval via sidomenyn. Släppunkt prövas borttagen i prototypen.
+- **Fartskillnad:** Jämför alla markerade åk eller skidpar mot en vald referens.
+  Varje linje visar fartskillnad i km/h vid samma beräknade distans från
+  respektive åks start. Nollinjen är referensen. Den tidigare GPS-projicerade
+  jämförelsen finns kvar som mätunderlag.
+- **Åkprofil:** En fråga per rubrik och en rangordnad punkt per valt åk under
+  den. Visa mätvärde och enhet. Toppfart visas i Översikt. Sortera störst fartökning,
+  längst tid över gränsen respektive minst farttapp först. Visa likhet vid
+  samma avrundade värde och saknat underlag separat. Rangordningen gäller
+  bara den aktuella frågan.
+- **Rubrikerna visar mätvillkoret.** Exempel från prototypen är
+  ”Hur snabbt ökade farten mellan 10 och 25 m?”, ”Hur länge var farten över 20 km/h?” och
+  ”Hur mycket fart tappade åket mellan 70 och 90 m?”. Meter avser beräknad
+  distans i mobilprototypen. Se intervallförslag och täckningskrav i planen.
+- **Medelvärde per skida:** Använd det befintliga urvalet. Visa en rad per
+  skidpar med antal bidragande åk och möjlighet att granska de ingående
+  värdena. Arbetsförslag för Åkprofil är att beräkna varje mått per åk och
+  sedan ta aritmetiskt medel av de giltiga värdena. För Fartskillnad behövs
+  medelfart vid samma beräknade distans med giltig täckning. Körundas fem åk
+  använder samma skidpar och visar därför en enda skidprofil.
+
 ## Styrning och inspelningsstart
 
 - **Beslutat:** iPhone använder skakning för `Nytt åk`, liten snabb
@@ -175,6 +206,7 @@ Statusmarkeringar:
   Androids volymknappar använder samma handlingar med bibehållet knappbeteende.
   Manuell knappstart går direkt utan nedräkning. Geststartens nedräkning ska
   visa endast en stor siffra och vald skida på appens mörka bakgrund.
+  iPhones geststyrning ger haptisk återkoppling utan tal eller andra appljud.
   iPhone-skärmen hålls vaken i synligt skidval och inspelning; normalt
   vilobeteende återställs när rutten lämnas eller appen blir inaktiv.
   Den separata provvyn under `Mer` är borttagen. Styrningen används direkt i

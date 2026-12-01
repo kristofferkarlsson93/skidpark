@@ -49,6 +49,6 @@ abstract interface class HandsFreeInput {
 }
 
 abstract interface class HandsFreeFeedback {
-  Future<void> announce(String message);
+  Future<void> signal();
   Future<void> stop();
 }

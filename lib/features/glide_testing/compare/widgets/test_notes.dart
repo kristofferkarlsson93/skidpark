@@ -16,13 +16,14 @@ class TestNotes extends StatefulWidget {
 class _TestNotesState extends State<TestNotes> with WidgetsBindingObserver {
   final _controller = TextEditingController();
   final _focusNode = FocusNode();
+  final _fieldKey = GlobalKey();
   late TestNotesViewModel _editor;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _focusNode.addListener(_saveOnBlur);
+    _focusNode.addListener(_handleFocusChanged);
   }
 
   @override
@@ -31,8 +32,31 @@ class _TestNotesState extends State<TestNotes> with WidgetsBindingObserver {
     _editor = context.read<CompareRunsViewModel>().notesEditor;
   }
 
-  void _saveOnBlur() {
-    if (!_focusNode.hasFocus) unawaited(_editor.save());
+  void _handleFocusChanged() {
+    if (_focusNode.hasFocus) {
+      _revealEditorAfterLayout();
+    } else {
+      unawaited(_editor.save());
+    }
+  }
+
+  @override
+  void didChangeMetrics() => _revealEditorAfterLayout();
+
+  void _revealEditorAfterLayout() {
+    // Keyboard resizing changes the pane above the tabs after focus is gained.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_focusNode.hasFocus) return;
+      final fieldContext = _fieldKey.currentContext;
+      if (fieldContext == null) return;
+      unawaited(
+        Scrollable.ensureVisible(
+          fieldContext,
+          alignment: 1,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        ),
+      );
+    });
   }
 
   @override
@@ -54,7 +78,7 @@ class _TestNotesState extends State<TestNotes> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _focusNode.removeListener(_saveOnBlur);
+    _focusNode.removeListener(_handleFocusChanged);
     _focusNode.dispose();
     _controller.dispose();
     super.dispose();
@@ -106,6 +130,7 @@ class _TestNotesState extends State<TestNotes> with WidgetsBindingObserver {
         ),
         if (editor.isEditing)
           Semantics(
+            key: _fieldKey,
             identifier: 'test-info-notes-field',
             child: TextFormField(
               controller: _controller,

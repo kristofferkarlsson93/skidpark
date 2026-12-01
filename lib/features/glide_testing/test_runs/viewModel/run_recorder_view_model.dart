@@ -163,7 +163,7 @@ class RunRecorderViewModel extends ChangeNotifier {
         _currentMarkedSkiIndex >= 0 &&
         _currentMarkedSkiIndex < availableSkis.length &&
         viewState == RunViewState.selectSki) {
-      _announce(availableSkis[_currentMarkedSkiIndex].name);
+      _signalFeedback();
     }
   }
 
@@ -310,7 +310,7 @@ class RunRecorderViewModel extends ChangeNotifier {
         ? (offset > 0 ? 0 : availableSkis.length - 1)
         : (_currentMarkedSkiIndex + offset) % availableSkis.length;
     notifyListeners();
-    _announce(availableSkis[_currentMarkedSkiIndex].name);
+    _signalFeedback();
   }
 
   Future<void> requestStart({bool fromHardware = false}) async {
@@ -336,9 +336,7 @@ class RunRecorderViewModel extends ChangeNotifier {
           : Duration.zero;
       _startCountdownSeconds = delay.inSeconds;
       if (_startCountdownSeconds > 0) {
-        _announce(
-          '${ski.name}. Inspelning startar om $_startCountdownSeconds sekunder.',
-        );
+        _signalFeedback();
         _startTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
           if (!_canFinishStart(generation)) {
             timer.cancel();
@@ -375,7 +373,7 @@ class RunRecorderViewModel extends ChangeNotifier {
     _isHardwareStartTriggered = false;
     _startCountdownSeconds = 0;
     startRun();
-    _announce('Inspelning startad.');
+    _signalFeedback();
   }
 
   void cancelPendingStart() {
@@ -388,11 +386,9 @@ class RunRecorderViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _announce(String message) {
+  void _signalFeedback() {
     if (!_routeVisible || _isDisposed) return;
-    unawaited(
-      _controls.feedback.announce(message).catchError((Object error) {}),
-    );
+    unawaited(_controls.feedback.signal().catchError((Object error) {}));
   }
 
   void _selectInitialSki() {
@@ -405,7 +401,7 @@ class RunRecorderViewModel extends ChangeNotifier {
       return;
     }
     _currentMarkedSkiIndex = 0;
-    _announce(availableSkis.first.name);
+    _signalFeedback();
   }
 
   void _listenToSkis() {

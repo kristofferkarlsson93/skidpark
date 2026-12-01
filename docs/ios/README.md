@@ -48,8 +48,8 @@ I ett eget test används skakning för **Nytt åk**. Vid skidval används en lit
 snabb vänster-/högertippning med återgång för att byta skida och skakning för
 att bekräfta. Geststart låser skidvalet och räknar ned två sekunder; manuell
 knappstart går direkt. Under inspelning används skärmknappen eller
-autosparning för stopp. Tal, haptik och vakenhållning hör till det ordinarie
-flödet.
+autosparning för stopp. Geststyrningen ger haptisk återkoppling utan tal eller
+andra appljud. Vakenhållning hör till det ordinarie flödet.
 
 Simulatorn kan verifiera UI, lagring och native-integration, men saknar
 rörelsedata för verklig geststyrning och verifierar inte GPS-/sensorprecision.

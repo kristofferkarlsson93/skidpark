@@ -49,6 +49,35 @@ void main() {
     },
   );
 
+  for (final width in [320.0, 360.0, 390.0, 430.0, 600.0]) {
+    testWidgets('More page fits $width logical pixels and large text', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.5)),
+            child: child!,
+          ),
+          home: const MorePage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Frågor eller synpunkter?'), findsOneWidget);
+      expect(find.text('Om mätningarna'), findsOneWidget);
+      expect(find.text('Skicka feedback').hitTestable(), findsOneWidget);
+      expect(find.text('Kopiera adress').hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    });
+  }
+
   testWidgets(
     'general feedback prevents duplicate composers and recovers after cancellation',
     (tester) async {

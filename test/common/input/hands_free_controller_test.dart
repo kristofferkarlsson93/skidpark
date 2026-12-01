@@ -75,7 +75,7 @@ class _Input implements HandsFreeInput {
 
 class _Feedback implements HandsFreeFeedback {
   @override
-  Future<void> announce(String message) async {}
+  Future<void> signal() async {}
   @override
   Future<void> stop() async {}
 }

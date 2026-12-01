@@ -51,19 +51,21 @@ class HandsFreeControlsFactory {
           _ => UnsupportedHandsFreeInput(),
         };
 
-  HandsFreeFeedback createFeedback() => platform == TargetPlatform.iOS
-      ? IosSpokenHandsFreeFeedback()
-      : _SystemHandsFreeFeedback();
+  HandsFreeFeedback createFeedback() =>
+      _SystemHandsFreeFeedback(playClick: platform != TargetPlatform.iOS);
 }
 
 class _SystemHandsFreeFeedback implements HandsFreeFeedback {
+  _SystemHandsFreeFeedback({required this.playClick});
+
+  final bool playClick;
   int _generation = 0;
 
   @override
-  Future<void> announce(String message) async {
+  Future<void> signal() async {
     final generation = ++_generation;
     await HapticFeedback.mediumImpact();
-    if (generation != _generation) return;
+    if (!playClick || generation != _generation) return;
     await SystemSound.play(SystemSoundType.click);
   }
 

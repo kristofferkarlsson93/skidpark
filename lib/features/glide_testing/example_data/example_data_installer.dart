@@ -12,7 +12,11 @@ class ExampleDataInstaller {
            loadAsset ??
            (() => rootBundle.loadString('assets/example_data/glide_test.json'));
 
-  static const settingKey = 'example_data_v1_installed';
+  static const settingKey = 'example_data_v3_installed';
+  static const _previousSettingKeys = [
+    'example_data_v1_installed',
+    'example_data_v2_installed',
+  ];
 
   final AppDatabase _database;
   final GlideTestImportService _importService;
@@ -29,10 +33,28 @@ class ExampleDataInstaller {
     )..where((row) => row.key.equals(settingKey))).getSingleOrNull();
     if (setting?.value == 'true') return;
 
+    final previousSettings = await (_database.select(
+      _database.appSetting,
+    )..where((row) => row.key.isIn(_previousSettingKeys))).get();
+    final wasPreviouslyInstalled = previousSettings.any(
+      (row) => row.value == 'true',
+    );
+
+    if (wasPreviouslyInstalled) {
+      final existingExample = await (_database.select(
+        _database.storedGlideTest,
+      )..where((test) => test.isExample.equals(true))).getSingleOrNull();
+      if (existingExample == null) {
+        await _markInstalled();
+        return;
+      }
+    }
+
     final source = await _loadAsset();
     await _importService.importJson(
       source,
       asExample: true,
+      beforeInsert: wasPreviouslyInstalled ? _deleteExistingExampleData : null,
       afterInsert: (_) => _markInstalled(),
     );
   }

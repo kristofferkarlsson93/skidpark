@@ -119,24 +119,3 @@ class IosMotionHandsFreeInput implements HandsFreeInput {
     await _guidance.close();
   }
 }
-
-class IosSpokenHandsFreeFeedback implements HandsFreeFeedback {
-  static const _channel = MethodChannel(
-    'com.skidpark.app/ios_hands_free_feedback',
-  );
-  int _generation = 0;
-
-  @override
-  Future<void> announce(String message) async {
-    final generation = ++_generation;
-    await HapticFeedback.mediumImpact();
-    if (generation != _generation) return;
-    await _channel.invokeMethod<void>('speak', message);
-  }
-
-  @override
-  Future<void> stop() {
-    _generation++;
-    return _channel.invokeMethod<void>('stop');
-  }
-}

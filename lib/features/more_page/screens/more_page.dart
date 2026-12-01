@@ -89,154 +89,187 @@ class _MorePageState extends State<MorePage> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const AppBrandTitle()),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('Mer', style: theme.textTheme.titleLarge),
-              const SizedBox(height: 24),
-              Center(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    "BETA-VERSION",
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onTertiaryContainer,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 10,
-                    ),
-                  ),
-                ),
+      appBar: AppBar(
+        title: const AppBrandTitle(),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1),
+        ),
+      ),
+      body: SafeArea(
+        top: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final horizontalPadding = constraints.maxWidth < 400 ? 16.0 : 24.0;
+            return SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                horizontalPadding,
+                20,
+                horizontalPadding,
+                24,
               ),
-              const SizedBox(height: 24),
-
-              Text(
-                "Har du frågor eller hittat en bugg?",
-                style: theme.textTheme.titleMedium,
-                textAlign: TextAlign.left,
-              ),
-              const SizedBox(height: 12),
-
-              _ContactActions(
-                onSendEmail: _isComposingFeedback
-                    ? null
-                    : () => _sendEmail(context),
-                onCopyEmail: () => _copyToClipboard(context),
-              ),
-
-              const SizedBox(height: 32),
-
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHigh.withAlpha(
-                    (0.5 * 255).toInt(),
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: theme.colorScheme.outlineVariant,
-                    width: 1,
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.save_alt,
-                          color: theme.colorScheme.primary,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Feedback om ett glidtest',
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              color: theme.colorScheme.primary,
-                              fontWeight: FontWeight.bold,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Mer',
+                                  style: theme.textTheme.headlineSmall,
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Information, support och appens exempeldata.',
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Vill du bifoga ett glidtest? Öppna testets ⋮-meny och välj ”Skicka test till Glidlabbet”.',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                          const SizedBox(width: 12),
+                          const _BetaBadge(),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              OutlinedButton.icon(
-                onPressed: () => _resetExampleData(context),
-                icon: const Icon(Icons.restore_rounded),
-                label: const Text('Återställ exempeltest'),
-              ),
-
-              const SizedBox(height: 16),
-
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.amber.withAlpha((0.1 * 255).toInt()),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: Colors.amber.withAlpha((0.3 * 255).toInt()),
-                    width: 1,
+                      const SizedBox(height: 28),
+                      Text(
+                        'Frågor eller synpunkter?',
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Hör av dig om du har frågor eller hittar något som inte fungerar.',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _ContactActions(
+                        onSendEmail: _isComposingFeedback
+                            ? null
+                            : () => _sendEmail(context),
+                        onCopyEmail: () => _copyToClipboard(context),
+                      ),
+                      const SizedBox(height: 24),
+                      _InfoCard(
+                        icon: Icons.mail_outline_rounded,
+                        title: 'Skicka med ett glidtest',
+                        child: const Text(
+                          'Öppna testets meny ⋮ och välj ”Skicka test till Glidlabbet”. '
+                          'Du kan granska mejlet och bilagan innan du skickar.',
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () => _resetExampleData(context),
+                        icon: const Icon(Icons.restore_rounded),
+                        label: const Text('Återställ exempeltest'),
+                      ),
+                      const SizedBox(height: 20),
+                      _InfoCard(
+                        icon: Icons.info_outline_rounded,
+                        title: 'Om mätningarna',
+                        accentColor: theme.colorScheme.tertiary,
+                        child: const Text(
+                          'Glidlabbet använder telefonens GPS och rörelsesensorer. '
+                          'Mätvärdena kan påverkas av telefonmodell, väder och hur du '
+                          'håller telefonen. Använd resultaten för att jämföra trender '
+                          'och skillnader tillsammans med din egen erfarenhet.',
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.info_outline_rounded,
-                          color: Colors.amber,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Om precision & mätning',
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              color: theme.colorScheme.onSurface,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Denna app använder mobilens inbyggda GPS och accelerometer. Mätvärden kan påverkas av telefonmodell, väder och placering.\n\nGlidlabbet är ett verktyg för att hitta trender och skillnader, men ska ses som ett komplement till – och inte en ersättning för – traditionell känsla och testning.',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
               ),
-              const SizedBox(height: 32),
-            ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _BetaBadge extends StatelessWidget {
+  const _BetaBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.tertiaryContainer,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Text(
+          'BETA',
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: colors.onTertiaryContainer,
+            fontWeight: FontWeight.bold,
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({
+    required this.icon,
+    required this.title,
+    required this.child,
+    this.accentColor,
+  });
+
+  final IconData icon;
+  final String title;
+  final Widget child;
+  final Color? accentColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final accent = accentColor ?? theme.colorScheme.primary;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHigh.withAlpha(128),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: accent, size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  title,
+                  style: theme.textTheme.titleSmall?.copyWith(color: accent),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          DefaultTextStyle(
+            style: theme.textTheme.bodyMedium!.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              height: 1.45,
+            ),
+            child: child,
+          ),
+        ],
       ),
     );
   }
@@ -253,21 +286,21 @@ class _ContactActions extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
-        final useStackedLayout = constraints.maxWidth < 340 || textScale > 1.2;
+        final useStackedLayout = constraints.maxWidth < 400 || textScale > 1.1;
         final emailButton = FilledButton.icon(
           onPressed: onSendEmail,
           icon: const Icon(Icons.send_rounded, size: 18),
           label: const Text('Skicka feedback'),
           style: FilledButton.styleFrom(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            visualDensity: VisualDensity.compact,
+            minimumSize: const Size(double.infinity, 52),
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
           ),
         );
         final copyButton = TextButton(
           onPressed: onCopyEmail,
           style: TextButton.styleFrom(
+            minimumSize: const Size(double.infinity, 48),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            visualDensity: VisualDensity.compact,
           ),
           child: const Text('Kopiera adress'),
         );
