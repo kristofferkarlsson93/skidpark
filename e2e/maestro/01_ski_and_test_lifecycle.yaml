@@ -41,7 +41,7 @@ tags:
 
 - tapOn:
     id: "glide-test-name-field"
-- eraseText
+- eraseText: 20
 - inputText: "Livscykeltest"
 - hideKeyboard
 - assertNotVisible: "Anteckningar"

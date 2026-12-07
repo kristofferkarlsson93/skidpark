@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../compare_runs_view_model.dart';
@@ -6,7 +6,7 @@ import '../models/analysis_page.dart';
 import 'compare_list.dart';
 import 'test_info.dart';
 import 'overview_container.dart';
-import 'release_point_analysis/release_point_container.dart';
+import 'comparison_analysis.dart';
 
 class AnalysisWorkspace extends StatelessWidget {
   final VoidCallback onOpenControls;
@@ -41,7 +41,14 @@ class AnalysisWorkspace extends StatelessWidget {
             sizing: StackFit.expand,
             children: [
               const OverviewGraph(),
-              const ReleasePointGraph(),
+              if (page == AnalysisPage.speedDifference)
+                const SpeedDifferenceChart()
+              else
+                const SizedBox.shrink(),
+              if (page == AnalysisPage.runProfile)
+                const OverviewGraph(profile: true)
+              else
+                const SizedBox.shrink(),
               ListView(
                 key: const PageStorageKey('test-info'),
                 padding: const EdgeInsets.fromLTRB(
@@ -93,9 +100,11 @@ class _AnalysisPanel extends StatelessWidget {
                 FocusManager.instance.primaryFocus?.unfocus();
                 viewModel.setCurrentAnalysisPage(AnalysisPage.values[index]);
               },
+              labelPadding: const EdgeInsets.symmetric(horizontal: 2),
               tabs: const [
                 Tab(text: 'Översikt'),
-                Tab(text: 'Släppunkt'),
+                Tab(text: 'Fartskillnad'),
+                Tab(text: 'Åkprofil'),
                 Tab(text: 'Testet'),
               ],
             ),
@@ -103,7 +112,20 @@ class _AnalysisPanel extends StatelessWidget {
         ),
         if (page != AnalysisPage.testInfo)
           SliverToBoxAdapter(
-            child: _AnalysisSelectionSummary(onOpenControls: onOpenControls),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _AnalysisSelectionSummary(
+                    onOpenControls: onOpenControls,
+                  ),
+                ),
+                if (page == AnalysisPage.speedDifference ||
+                    page == AnalysisPage.runProfile)
+                  AnalysisHelpButton(
+                    difference: page == AnalysisPage.speedDifference,
+                  ),
+              ],
+            ),
           ),
       ],
       body: switch (page) {
@@ -114,7 +136,13 @@ class _AnalysisPanel extends StatelessWidget {
           highlightedRunId: viewModel.highlightedRunId,
           onRunTapped: viewModel.toggleHighlightedRun,
         ),
-        AnalysisPage.releasePoint => const ReleasePointPanel(),
+        AnalysisPage.speedDifference
+            when viewModel.activeAnalysisPage == page =>
+          const SpeedDifferencePanel(),
+        AnalysisPage.runProfile when viewModel.activeAnalysisPage == page =>
+          const RunProfilePanel(),
+        AnalysisPage.runProfile ||
+        AnalysisPage.speedDifference => const SizedBox.shrink(),
         AnalysisPage.testInfo => ListView(
           key: const PageStorageKey('test-guide'),
           padding: const EdgeInsets.fromLTRB(17, 14, 17, 20),

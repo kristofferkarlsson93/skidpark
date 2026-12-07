@@ -4,6 +4,12 @@ class RawGpsEvent {
   static const receivedElapsedMicrosecondsKey = 'receivedElapsedMicroseconds';
 
   final Position position;
+  // Older exports have numeric speeds but no availability flag.
+  final bool legacySpeed;
+  bool get usableSpeed =>
+      position.speed.isFinite &&
+      position.speed >= 0 &&
+      (legacySpeed ? position.speed > 0 : position.hasSpeed);
 
   /// Monotonic app time when the GPS event reached Dart. The provider's
   /// [Position.timestamp] remains the time when the position was measured.
@@ -11,6 +17,7 @@ class RawGpsEvent {
 
   const RawGpsEvent({
     required this.position,
+    this.legacySpeed = false,
     required this.receivedElapsedMicroseconds,
   });
 
@@ -29,14 +36,17 @@ class RawGpsEvent {
       ..remove(receivedElapsedMicrosecondsKey);
     return RawGpsEvent(
       position: Position.fromMap(positionJson),
+      legacySpeed: !json.containsKey('has_speed'),
       receivedElapsedMicroseconds:
           (json[receivedElapsedMicrosecondsKey] as num?)?.toInt(),
     );
   }
 
   Map<String, dynamic> toJson() {
+    final fields = position.toJson();
+    if (legacySpeed) fields.remove('has_speed');
     return {
-      ...position.toJson(),
+      ...fields,
       if (receivedElapsedMicroseconds != null)
         receivedElapsedMicrosecondsKey: receivedElapsedMicroseconds,
     };

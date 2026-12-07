@@ -113,7 +113,7 @@ Statusmarkeringar:
   beräkningssättets etikett visas inte i sammanfattningsraden. Sidomenyn
   innehåller ingen länk till guiden, som nås under `Testet`.
 - **Beslutat:** Analysvyer byts med namngivna flikar under grafen, utan
-  svepnavigering. Ordningen är `Översikt`, `Släppunkt`, `Testet`. Grafens stora
+  svepnavigering. Ordningen är `Översikt`, `Fartskillnad`, `Åkprofil`, `Testet`. Grafens stora
   yta och placering bevaras; sidomenyn behåller åkurval och beräkning.
 - **Beslutat:** Flikrad och urvalssammanfattning skrollar tillsammans med
   nederdelens innehåll för att ge åklistan mer plats. Grafen behåller sina
@@ -138,7 +138,7 @@ Statusmarkeringar:
   sex rader och längre text skrollas inne i fältet, även med tangentbordet öppet.
   Fältet skrollas automatiskt in ovanför flikarna vid fokus och när tangentbordet
   ändrar den tillgängliga ytan. Namn och anteckningar redigeras separat inline.
-  Guiden ligger kvar under `Testet`; ingen fjärde flik eller flytt till ⋮ införs.
+  Guiden ligger under `Testet`.
 - **Beslutat:** Före anteckningarna visar `Skidor i testet` ett kompakt urval
   och knappen `Ändra skidor`. Den öppnar en separat vy för enbart skidurvalet,
   med `Alla`, `Ingen` och möjlighet att lägga till skidor som vid testskapande.
@@ -167,29 +167,45 @@ Statusmarkeringar:
 
 ## Fördjupad jämförelse av åk och skidor
 
-[Mobilprototyp, föreslagen intervallregel och implementationsplan](RUN_COMPARISON_PLAN.md)
-
-- **Beslutat:** Behåll den befintliga fartgrafen som översikt. De första två
-  fördjupningarna att arbeta vidare med är `Fartskillnad` och `Åkprofil`.
-  **Prototyp:** Översikt, Fartskillnad, Åkprofil och Testet som fyra flikar,
-  med gemensamt urval via sidomenyn. Släppunkt prövas borttagen i prototypen.
+- **Beslutat:** Behåll den befintliga fartgrafen som översikt. De två
+  fördjupningarna är `Fartskillnad` och `Åkprofil`.
+  De har egna flikar med gemensamt urval via sidomenyn. Beräkningen för
+  Släppunkt finns kvar för framtida bruk.
 - **Fartskillnad:** Jämför alla markerade åk eller skidpar mot en vald referens.
   Varje linje visar fartskillnad i km/h vid samma beräknade distans från
   respektive åks start. Nollinjen är referensen. Den tidigare GPS-projicerade
-  jämförelsen finns kvar som mätunderlag.
+  jämförelsen finns kvar som mätunderlag. Varje rad visar andelen snabbare,
+  jämn och långsammare sträcka samt antal jämförda meter. Räkna längs den
+  ritade kurvan och uteslut luckor. Jämnt motsvarar visningsprecisionen
+  (absolut skillnad under 0,05 km/h), inte verifierad mätnoggrannhet.
+  Visa procentandelarna i kolumner under ”Hela sträckan”, med gemensamt
+  meterantal en gång när det är lika. ”Vid en punkt” visar reglage och
+  fartskillnad vid vald distans. Tryck på raden för att framhäva kurvan.
+  Märk referensens sista mätpunkt när den begränsar jämförelsen.
 - **Åkprofil:** En fråga per rubrik och en rangordnad punkt per valt åk under
   den. Visa mätvärde och enhet. Toppfart visas i Översikt. Sortera störst fartökning,
   längst tid över gränsen respektive minst farttapp först. Visa likhet vid
   samma avrundade värde och saknat underlag separat. Rangordningen gäller
-  bara den aktuella frågan.
-- **Rubrikerna visar mätvillkoret.** Exempel från prototypen är
-  ”Hur snabbt ökade farten mellan 10 och 25 m?”, ”Hur länge var farten över 20 km/h?” och
-  ”Hur mycket fart tappade åket mellan 70 och 90 m?”. Meter avser beräknad
-  distans i mobilprototypen. Se intervallförslag och täckningskrav i planen.
+  bara den aktuella frågan. Visa ”Ändra sträcka” direkt på båda sträckkorten.
+  När ett intervall öppnas markeras samma sträcka i grafen.
+- **Rubrikerna visar mätvillkoret.** De två sträckorna väljs automatiskt för
+  testet och kan justeras var för sig i hela meter, minst 10 m. I Körundatestet
+  är de 10–25 m och 60–80 m. Det sena intervallet kräver täckning för minst
+  80 % av åken med minst 10 m användbar räckvidd. Fartgränsen är från början
+  20 km/h och kan ändras direkt på kortet. ”Minst” vid en tid betyder att
+  en del av åket saknar fartvärden.
+- **Sensorfusion vid åkets slut:** Vid uppspelning slutar den beräknade kurvan
+  vid sista användbara GPS-fart. Två eller fler giltiga fartvärden i följd på
+  högst 0,15 m/s i slutet använder GPS-farten från det första av dem.
+  Proven måste ha skilda tidsstämplar med högst två sekunders mellanrum.
+  Efter bekräftat stopp slutar kurvan vid första luckan i fartmätningen. Därmed
+  tillför handrörelser ingen fart i det avsnittet. En tillfällig inbromsning
+  tidigare i åket påverkar inte slutvillkoret. I äldre exporter utan
+  giltighetsflagga räknas en nolla som okänd fart.
 - **Medelvärde per skida:** Använd det befintliga urvalet. Visa en rad per
   skidpar med antal bidragande åk och möjlighet att granska de ingående
-  värdena. Arbetsförslag för Åkprofil är att beräkna varje mått per åk och
-  sedan ta aritmetiskt medel av de giltiga värdena. För Fartskillnad behövs
+  värdena. Åkprofil beräknar varje mått per åk och
+  använder sedan aritmetiskt medel av de giltiga värdena. För Fartskillnad behövs
   medelfart vid samma beräknade distans med giltig täckning. Körundas fem åk
   använder samma skidpar och visar därför en enda skidprofil.
 

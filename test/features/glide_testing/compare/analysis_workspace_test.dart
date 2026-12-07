@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
@@ -838,26 +838,136 @@ void main() {
     },
   );
 
-  testWidgets('release point handles a saved run without GPS samples', (
+  testWidgets(
+    'difference reference and profile threshold follow the shared selection',
+    (tester) async {
+      final fixture = await _Fixture.create(runCount: 3);
+      addTearDown(fixture.dispose);
+      await fixture.open(tester);
+      final vm = _viewModel(tester);
+      await tester.tap(find.widgetWithText(Tab, 'Fartskillnad'));
+      await _settleInput(tester);
+      expect(find.text('Släppunkt'), findsNothing);
+      expect(find.text('Referens'), findsOneWidget);
+      expect(find.byType(Slider), findsNothing);
+      expect(find.text('Snabbare'), findsOneWidget);
+      await tester.ensureVisible(find.text('Vid en punkt'));
+      await tester.tap(find.text('Vid en punkt'));
+      await _settleInput(tester);
+      expect(find.byType(Slider), findsOneWidget);
+      await tester.drag(find.text('Skillnad i km/h'), const Offset(0, 320));
+      await _settleInput(tester);
+      await tester.tap(find.byTooltip('Så läser du Fartskillnad'));
+      await _settleInput(tester);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.tap(find.text('Stäng'));
+      await _settleInput(tester);
+      final second = vm.testRuns[1];
+      vm.setReference(second.id);
+      await _settleInput(tester);
+      expect(
+        tester
+            .widget<DropdownButton<int>>(find.byType(DropdownButton<int>))
+            .value,
+        second.id,
+      );
+      vm.toggleSelectedTestRun(second);
+      await _settleInput(tester);
+      final fallback = vm.referenceId;
+      expect(fallback, isNot(second.id));
+      vm.toggleSelectedTestRun(second);
+      expect(vm.referenceId, fallback);
+      vm.toggleSelectedTestRun(second);
+      await tester.tap(find.widgetWithText(Tab, 'Åkprofil'));
+      await _settleInput(tester);
+      await tester.tap(find.byTooltip('Så läser du Åkprofil'));
+      await _settleInput(tester);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.tap(find.text('Stäng'));
+      await _settleInput(tester);
+      final chart = tester.widget<CompareGraph>(find.byType(CompareGraph));
+      expect(
+        chart.lines.first.positionData,
+        same(vm.currentDisplayRuns.first.positionData),
+      );
+      vm.setSpeedThreshold(16);
+      await _settleInput(tester);
+      expect(
+        tester.widget<CompareGraph>(find.byType(CompareGraph)).threshold,
+        16,
+      );
+      vm.toggleAverageView(true);
+      await _settleInput(tester);
+      expect(find.text('2 av 3 åk · Medel per skida'), findsOneWidget);
+      expect(fixture.location.checkCount, 0);
+      expect(tester.takeException(), isNull);
+      await _unmount(tester);
+    },
+  );
+  testWidgets('edit and reset profile ranges independently across selections', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final fixture = await _Fixture.create(runCount: 2, gpsSampleCount: 55);
+    addTearDown(fixture.dispose);
+    await fixture.open(tester);
+    final vm = _viewModel(tester);
+    final original = vm.windows;
+    await tester.tap(find.widgetWithText(Tab, 'Åkprofil'));
+    await _settleInput(tester);
+    vm.setSpeedThreshold(20);
+    await _settleInput(tester);
+    await tester.tap(find.text('Ändra sträcka').first);
+    await _settleInput(tester);
+    RangeSlider slider() =>
+        tester.widget<RangeSlider>(find.byType(RangeSlider));
+    expect(
+      tester.widget<CompareGraph>(find.byType(CompareGraph)).window,
+      original.early,
+    );
+    slider().onChanged!(RangeValues(0, original.early!.end.toDouble()));
+    await _settleInput(tester);
+    slider().onChanged!(const RangeValues(0, 5));
+    await _settleInput(tester);
+    expect(vm.windows.early, (start: 0, end: 10));
+    expect(
+      tester.widget<CompareGraph>(find.byType(CompareGraph)).window,
+      vm.windows.early,
+    );
+    expect(vm.windows.late, original.late);
+    expect(find.text('2 av 2 åk kan jämföras'), findsOneWidget);
+    vm.toggleSelectedTestRun(vm.testRuns.last);
+    await _settleInput(tester);
+    expect(find.text('1 av 1 åk kan jämföras'), findsOneWidget);
+    await tester.tap(find.widgetWithText(Tab, 'Översikt'));
+    await _settleInput(tester);
+    await tester.tap(find.widgetWithText(Tab, 'Åkprofil'));
+    await _settleInput(tester);
+    expect(vm.windows.early, (start: 0, end: 10));
+    await tester.tap(find.text('Ändra sträcka').first);
+    await _settleInput(tester);
+    final reset = find.text(
+      'Återställ till ${original.early!.start}–${original.early!.end} m',
+    );
+    await tester.ensureVisible(reset);
+    await tester.tap(reset);
+    await _settleInput(tester);
+    expect(vm.windows.early, original.early);
+    expect(vm.windows.late, original.late);
+    await _unmount(tester);
+  });
+  testWidgets('profile handles a saved run without GPS samples', (
     tester,
   ) async {
     final fixture = await _Fixture.create(runCount: 1, gpsSampleCount: 0);
     addTearDown(fixture.dispose);
     await fixture.open(tester);
-    await tester.tap(find.widgetWithText(Tab, 'Släppunkt'));
+    await tester.tap(find.widgetWithText(Tab, 'Åkprofil'));
     await _settleInput(tester);
-    expect(_viewModel(tester).releasePoint, 0);
     expect(
       find.text('Åken saknar användbara hastighetspunkter.'),
       findsOneWidget,
-    );
-    expect(
-      tester
-          .widget<FilledButton>(
-            find.widgetWithText(FilledButton, 'Analysera från punkten'),
-          )
-          .onPressed,
-      isNull,
     );
     expect(tester.takeException(), isNull);
     await _unmount(tester);
@@ -993,9 +1103,9 @@ void main() {
     );
     expect(find.text('0 av 2 åk · Enskilda åk'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(Tab, 'Släppunkt'));
+    await tester.tap(find.widgetWithText(Tab, 'Fartskillnad'));
     await _settleInput(tester);
-    expect(viewModel.activeAnalysisPage, AnalysisPage.releasePoint);
+    expect(viewModel.activeAnalysisPage, AnalysisPage.speedDifference);
     expect(viewModel.currentSelectedTestRuns, isEmpty);
     expect(find.text('Ingen data vald'), findsOneWidget);
     await tester.tap(find.widgetWithText(Tab, 'Testet'));
@@ -1101,9 +1211,9 @@ void main() {
     await tester.drag(panel, const Offset(0, 500));
     await _settleInput(tester);
     expect(tester.getTopLeft(find.byType(TabBar)).dy, closeTo(tabs.dy, 1));
-    await tester.tap(find.widgetWithText(Tab, 'Släppunkt'));
+    await tester.tap(find.widgetWithText(Tab, 'Fartskillnad'));
     await _settleInput(tester);
-    expect(_viewModel(tester).activeAnalysisPage, AnalysisPage.releasePoint);
+    expect(_viewModel(tester).activeAnalysisPage, AnalysisPage.speedDifference);
     expect(tester.takeException(), isNull);
     await _unmount(tester);
   });
@@ -1224,6 +1334,7 @@ class _Fixture {
                 heading: 0,
                 headingAccuracy: 1,
                 speed: second == 0 || second == 6 ? 0 : 2,
+                hasSpeed: true,
                 speedAccuracy: withAcceleration ? .01 : .1,
               ),
             ),

@@ -47,8 +47,8 @@ tags:
 - assertVisible: "Så gör du ett glidtest[\\s\\S]*"
 - assertVisible: "GPS-test"
 - assertVisible: "Lägg till anteckning"
-- tapOn: "Släppunkt[\\s\\S]*"
-- assertVisible: "Graf med 1 åk"
+- tapOn: "Åkprofil[\\s\\S]*"
+- assertVisible: "Hur förändrades farten vid[\\s\\S]*"
 - tapOn: "Översikt[\\s\\S]*"
 - assertVisible: "Graf med 1 åk"
 
@@ -66,3 +66,13 @@ tags:
 - back
 - assertVisible: "Graf med 1 åk"
 - assertVisible: "Åk 1 - GPS-skida[\\s\\S]*"
+
+# Exempeldata ger hastighetskurvor även om emulatorns mockade GPS har noll fart.
+- back
+- tapOn: "Exempeltest[\\s\\S]*"
+- assertVisible: "Graf med 4 åk"
+- tapOn: "Åkprofil[\\s\\S]*"
+- assertVisible: "Graf med 4 åk"
+- assertVisible: "Hur förändrades farten vid[\\s\\S]*"
+- tapOn: "Fartskillnad[\\s\\S]*"
+- assertVisible: "[\\s\\S]*Referens[\\s\\S]*"

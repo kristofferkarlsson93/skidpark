@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_email_sender_method_channel/flutter_email_sender_method_channel.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,12 +71,38 @@ void main() {
       expect(find.text('Frågor eller synpunkter?'), findsOneWidget);
       expect(find.text('Om mätningarna'), findsOneWidget);
       expect(find.text('Skicka feedback').hitTestable(), findsOneWidget);
+      await tester.ensureVisible(find.text('Kopiera adress'));
+      await tester.pumpAndSettle();
       expect(find.text('Kopiera adress').hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
     });
   }
+
+  testWidgets('contact actions stay reachable after rotation', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    tester.view.physicalSize = const Size(800, 360);
+    await tester.pumpWidget(const MaterialApp(home: MorePage()));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    for (final size in [const Size(360, 800), const Size(800, 360)]) {
+      tester.view.physicalSize = size;
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.text('Kopiera adress'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kopiera adress').hitTestable(), findsOneWidget);
+      await tester.ensureVisible(find.text('Skicka feedback'));
+      await tester.pumpAndSettle();
+      expect(find.text('Skicka feedback').hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+  });
 
   testWidgets(
     'general feedback prevents duplicate composers and recovers after cancellation',

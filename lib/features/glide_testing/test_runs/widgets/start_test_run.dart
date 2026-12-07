@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skidpark/common/shared_widgets/big_button.dart';
 import 'package:skidpark/features/glide_testing/test_runs/widgets/gps_accuracy_banner.dart';
 import 'package:skidpark/features/ski_management/create/widgets/quick_add_ski.dart';
@@ -240,7 +240,9 @@ class _StartTestRunWidgetState extends State<StartTestRunWidget> {
                   color: theme.colorScheme.surface,
                   border: Border(
                     top: BorderSide(
-                      color: theme.colorScheme.outlineVariant.withOpacity(0.2),
+                      color: theme.colorScheme.outlineVariant.withValues(
+                        alpha: 0.2,
+                      ),
                     ),
                   ),
                 ),

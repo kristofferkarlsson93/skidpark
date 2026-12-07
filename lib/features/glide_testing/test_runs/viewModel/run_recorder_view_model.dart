@@ -59,17 +59,13 @@ class RunRecorderViewModel extends ChangeNotifier {
   int _autoSaveCountdownSeconds = 0;
 
   RunRecorderViewModel({
-    required TestRunRepository testRunRepository,
-    required SkiRepository skiRepository,
-    required GlideTestRepository glideTestRepository,
-    required HandsFreeController controls,
+    required this._testRunRepository,
+    required this._skiRepository,
+    required this._glideTestRepository,
+    required this._controls,
     required this.dataRecorder,
-    required int glideTestId,
-  }) : _testRunRepository = testRunRepository,
-       _skiRepository = skiRepository,
-       _glideTestRepository = glideTestRepository,
-       _controls = controls,
-       _glideTestId = glideTestId {
+    required this._glideTestId,
+  }) {
     _listenToSkis();
     dataRecorder.addListener(_handleDataRecorderChange);
   }

@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../models/enriched_test_run.dart';
 
 class SelectRunCard extends StatelessWidget {
@@ -30,7 +31,10 @@ class SelectRunCard extends StatelessWidget {
             ? testRun.runColor
             : testRun.runColor.withValues(alpha: 0.2),
       ),
-      title: Text("Åk ${testRun.runNumber} - ${testRun.skiName}", style: theme.textTheme.titleSmall,),
+      title: Text(
+        "Åk ${testRun.runNumber} - ${testRun.skiName}",
+        style: theme.textTheme.titleSmall,
+      ),
       onTap: onTap,
     );
   }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -299,7 +299,7 @@ class _ContactActions extends StatelessWidget {
         final copyButton = TextButton(
           onPressed: onCopyEmail,
           style: TextButton.styleFrom(
-            minimumSize: const Size(double.infinity, 48),
+            minimumSize: const Size(0, 48),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
           child: const Text('Kopiera adress'),

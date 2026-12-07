@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../common/input/hands_free_controls_factory.dart';
@@ -9,16 +9,36 @@ import 'package:skidpark/features/glide_testing/compare/models/graph_line.dart';
 import 'package:skidpark/features/glide_testing/compare/widgets/compare_graph.dart';
 
 import '../compare_runs_view_model.dart';
+import '../services/run_comparison.dart';
 
 class OverviewGraph extends StatelessWidget {
-  const OverviewGraph({super.key});
+  final bool profile;
+  const OverviewGraph({super.key, this.profile = false});
 
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<CompareRunsViewModel>();
     final controls = context.read<HandsFreeControlsFactory>();
     final selectedRuns = viewModel.currentDisplayRuns;
+    if (profile &&
+        selectedRuns.isNotEmpty &&
+        selectedRuns.every((r) => r.positionData.isEmpty)) {
+      return const Center(
+        child: Text('Åken saknar användbara hastighetspunkter.'),
+      );
+    }
     return CompareGraph(
+      window: !profile
+          ? null
+          : switch (viewModel.profileQuestion) {
+              ProfileQuestion.earlyChange => viewModel.windows.early,
+              ProfileQuestion.lateLoss => viewModel.windows.late,
+              _ => null,
+            },
+      threshold:
+          profile && viewModel.profileQuestion == ProfileQuestion.timeAbove
+          ? viewModel.speedThreshold.toDouble()
+          : null,
       lines: selectedRuns
           .map(
             (r) => GraphLine.fromEnrichedTestRun(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:skidpark/common/database/database.dart';
 import 'package:skidpark/features/ski_management/create/add_ski_form.dart';

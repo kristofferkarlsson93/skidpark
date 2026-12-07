@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A compact, filled app-bar action that remains usable with large text.
 class CompactCreateButton extends StatelessWidget {

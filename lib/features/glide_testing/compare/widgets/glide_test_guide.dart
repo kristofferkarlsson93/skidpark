@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../common/input/hands_free_controls_factory.dart';
@@ -99,11 +99,11 @@ class GuideDetails extends StatelessWidget {
             ),
             _GuideParagraph(
               title: 'Välj åk att visa',
-              text: 'Reglageknappen öppnar sidopanelen. Där väljer du vilka åk som visas och om du vill se enskilda åk eller medel per skida. Samma val gäller i båda analysvyerna.',
+              text: 'Reglageknappen öppnar sidopanelen. Där väljer du vilka åk som visas och om du vill se enskilda åk eller medel per skida. Samma val gäller i alla analysvyer.',
             ),
             _GuideParagraph(
-              title: 'Simulerad släppunkt',
-              text: 'Här räknas kurvorna om för jämförelse från en vald punkt. Flytta linjen med reglaget och tryck på Analysera från punkten.\n\nDet är en beräknad jämförelse. Resultatet visar inte säkert hur två skidåkare skulle ha glidit bredvid varandra.',
+              title: 'Fartskillnad och Åkprofil',
+              text: 'I Fartskillnad jämför du valda åk med en referens vid samma beräknade distans. I Åkprofil visar varje fråga fartförändring eller tid över en vald fartgräns. Tryck på frågan för att markera området i grafen.',
             ),
             _GuideParagraph(
               title: 'Bedöm variationen',

@@ -1,8 +1,57 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:skidpark/features/glide_testing/compare/services/run_data_processor.dart';
+import 'package:skidpark/features/glide_testing/test_runs/models/raw_accelerometer_event.dart';
 
 void main() {
+  test('fusion only gates a confirmed finish and omits unavailable trailing speeds', () {
+    final start = DateTime.utc(2026);
+    final accel = [
+      for (int i = 0; i < 200; i++)
+        RawAccelerometerEvent(
+          x: 0,
+          y: 1,
+          z: 0,
+          timestamp: start.add(Duration(milliseconds: i * 50)),
+        ),
+    ];
+    replay(List<double?> readings, {List<int>? seconds}) =>
+        RunDataProcessor.calculateTimedPositions(
+          useSensorFusion: true,
+          accelerometerReadings: accel,
+          rawPositions: [
+            for (var i = 0; i < readings.length; i++)
+              _position(
+                start.add(Duration(seconds: seconds?[i] ?? i)),
+                longitude: 18,
+                speed: readings[i] ?? 0,
+                hasSpeed: readings[i] != null,
+              ),
+          ],
+        );
+    final moving = replay([2, 4, 3]);
+    final missing = replay([2, 4, 3, null, null]);
+    expect(missing.map((p) => p.speed), moving.map((p) => p.speed));
+    expect(missing.last.distanceTraveled, moving.last.distanceTraveled);
+    expect(moving.last.speed, greaterThan(0));
+    final stopped = replay([2, 4, 3, .14, 0, null]);
+    expect(stopped.skip(3).map((p) => p.speed), [.14, 0]);
+    expect(stopped.take(3).map((p) => p.speed), moving.map((p) => p.speed));
+    final intermittent = replay([2, 4, 3, .14, .12, null, .13]);
+    expect(intermittent.skip(3).map((p) => p.speed), [.14, .12]);
+    for (final lastSecond in [3, 12]) {
+      final separated = replay(
+        [2, 4, 3, .14, .12],
+        seconds: [0, 1, 2, 3, lastSecond],
+      );
+      expect(separated[3].speed, greaterThan(.14));
+    }
+    final resumed = replay([2, 4, 3, .14, 0, 2]);
+    expect(resumed[3].speed, greaterThan(.14));
+    expect(resumed.last.timestamp, start.add(const Duration(seconds: 5)));
+    expect(replay([2, 4, 3, .14, null]).last.speed, greaterThan(.14));
+  });
+
   group(
     'distance resampling with constant acceleration between GPS samples',
     () {
@@ -130,6 +179,7 @@ Position _position(
   DateTime timestamp, {
   required double longitude,
   required double speed,
+  bool hasSpeed = true,
 }) {
   return Position(
     longitude: longitude,
@@ -141,6 +191,7 @@ Position _position(
     heading: 0,
     headingAccuracy: 1,
     speed: speed,
+    hasSpeed: hasSpeed,
     speedAccuracy: 0.1,
   );
 }

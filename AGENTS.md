@@ -25,6 +25,11 @@ optional validation or precision aid.
   view-model, persistence, and calculation/filtering responsibilities separate.
 - Use descriptive English identifiers and Swedish user-facing text unless the
   surrounding feature intentionally supports another language.
+- Name calculation inputs and intermediate values for what the skier measures
+  (for example, entry speed, elapsed seconds, or compared distance in metres).
+  Use explicit branches for missing values, rounded ties, and ranking direction.
+  Keep ranking and measurement rules outside widget builders so they can be
+  read and tested independently.
 - Prefer small, focused methods and composition. Name orchestration steps;
   comment non-obvious reasoning and maths rather than restating code.
 - Extract shared widgets for patterns used by multiple real screens, rather
@@ -68,6 +73,10 @@ optional validation or precision aid.
   risk or complexity. The main agent owns review and verification.
 - When implementing a canonical prototype, compare rendered appearance, copy,
   density, and interactions. Document intentional deviations.
+- For analysis views, walk through the skier’s question on a phone-sized screen
+  with a realistic selection of runs. Check what the first screen communicates
+  before tapping, then try changing the reference or interval. Explain a missing
+  value in terms of what was measured; reserve zero for a measured result.
 - After a fresh checkout, dependency change, or database-schema change, run
   `dart run build_runner build`. Drift's `*.g.dart` files are Git-ignored.
 - For Drift schema changes, trace recording, example installation, import,
@@ -86,5 +95,6 @@ optional validation or precision aid.
 ## Communication
 
 Match the user's language, give concise progress updates, and finish with what
-changed, why, and how it was verified. Surface material design and data-quality
+changed, why, and how it was verified. Number independent findings so the user
+can refer back to them. Surface material design and data-quality
 concerns. Ask before materially broadening scope, architecture, or UX.

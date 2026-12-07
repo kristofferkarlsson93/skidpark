@@ -26,6 +26,6 @@ appId: com.krikar.skidpark.skidpark.e2e
 - hideKeyboard
 - pressKey: "volume up"
 - pressKey: "volume down"
-- assertVisible: "Spara"
+- assertVisible: "Klar"
 - tapOn: "Översikt[\\s\\S]*"
 - assertVisible: "Graf med 1 åk"

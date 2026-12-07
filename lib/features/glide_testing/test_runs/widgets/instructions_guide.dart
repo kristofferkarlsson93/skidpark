@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class InstructionItem {
   final IconData icon;
@@ -29,9 +29,7 @@ class InstructionGuide extends StatelessWidget {
     if (secondInstruction == null) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          _buildItem(theme, firstInstruction),
-        ],
+        children: [_buildItem(theme, firstInstruction)],
       );
     }
 
@@ -68,7 +66,7 @@ class InstructionGuide extends StatelessWidget {
             color: theme.colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: theme.colorScheme.outlineVariant.withOpacity(0.5),
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
             ),
           ),
           child: Icon(item.icon, size: 20, color: theme.colorScheme.primary),

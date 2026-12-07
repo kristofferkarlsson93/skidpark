@@ -1,13 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skidpark/features/glide_testing/compare/models/graph_line.dart';
 
 class SideScrolledRunLegend extends StatelessWidget {
   final List<GraphLine> lines;
 
-  const SideScrolledRunLegend({
-    super.key,
-    required this.lines,
-  });
+  const SideScrolledRunLegend({super.key, required this.lines});
 
   @override
   Widget build(BuildContext context) {

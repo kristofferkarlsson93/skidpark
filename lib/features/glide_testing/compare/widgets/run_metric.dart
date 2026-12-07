@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum RunMetricsSize { large, small }
 
@@ -37,7 +37,7 @@ class RunMetrics extends StatelessWidget {
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   fontSize: isLarge ? 20 : null,
-                  color: color
+                  color: color,
                 ),
               ),
             ],

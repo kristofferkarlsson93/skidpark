@@ -5,9 +5,10 @@
 - [x] Update project dependencies, including Flutter.
 - [x] Apply the Flutter/Dart and Gradle security patches and restrict bundled example data to the single public example. Local recordings and feedback stay under the Git-ignored `user_data/` directory.
 - [x] Refresh compatible Pub dependencies, preserve the local iOS sensor timestamp patch, and retain strict validation of compressed sensor data.
-- [ ] Plan a coordinated Flutter 3.50+, Gradle 9, AGP 9 and Kotlin 2.4 migration. Flutter 3.50.1 requires at least Gradle 9.3.1, AGP 9.1.1 and Kotlin 2.4.10; keep the verified Flutter 3.47.9 / Android 8.x combination until that larger migration is scheduled.
+- [x] Migrate to Flutter 3.50.2 / Dart 3.14.2, Gradle 9.5.0, AGP 9.3.1 and Kotlin 2.4.20, including the standalone Material library and deprecated Dart APIs.
+- [ ] Enable built-in Kotlin for Android plugin dependencies once `flutter_email_sender_method_channel` supports it; retain the compatibility flags until then.
 - [ ] Collect exported glide-test data and feedback from pilot users.
-- [ ] Evaluate whether the app’s current approach solves the core problem reliably, based on pilot data.
+- [ ] Evaluate whether the app’s current approach solves the core problem reliably, based on pilot data. Include how skiers interpret the comparison intervals and missing measurements in the field.
 - [ ] Assess whether phone GPS and motion sensors provide sufficient accuracy for meaningful relative ski-glide comparisons, or whether the measurement approach should be reconsidered.
 - [ ] Review the glide-test calculation and plotting algorithms to identify potential improvements.
 - [ ] Revisit the distance reference model before choosing a production approach. Compare speed integrated over time with GPS positions projected along the shared course. Do not return to summing raw `distanceBetween` segments, because lateral and back-and-forth GPS jitter can only add distance. Validate the alternatives with repeated A–A tests before replacing today’s primary graph.
@@ -28,20 +29,14 @@
 - [x] Include a real example test in the first-use introduction.
 - [ ] Support testing a ski before and after a change, such as a new structure or wax treatment, while clearly separating runs from before and after the change.
 
-## Deeper run and ski comparison
-
-- [ ] Evaluate the four-tab prototype, calculated-distance intervals and valid run coverage for [Fartskillnad and Åkprofil](docs/product-ux/PRODUCT_DECISIONS.md#fördjupad-jämförelse-av-åk-och-skidor).
-- [ ] Implement Fartskillnad for all selected runs or ski pairs against one reference. Verify the sign, reference swap, and shared coverage against the local 29 November iPhone comparison.
-- [ ] Implement Åkprofil with explicit measurement windows and ranked bullets. Verify ties, missing intervals and per-ski means over the selected runs.
-
 ## Approved addition
 
 - [ ] Define a simple data-quality indicator for each run, such as poor GPS accuracy, insufficient glide distance, or unusual sensor data, so unreliable comparisons are not presented with false confidence.
 
 ## Reliability and data integrity
 
-- [ ] Refresh release-point analysis when sensor fusion changes, including averages per ski; the overview currently updates while release-point results can remain stale (`CompareRunsViewModel`).
-- [ ] Keep the release-point slider within its valid range when filtering out longer runs; invalidate or recompute results when the selected point becomes unusable (`ReleasePointControls`).
+- [ ] If Släppunkt returns, refresh release-point analysis when sensor fusion changes, including averages per ski; the overview currently updates while release-point results can remain stale (`CompareRunsViewModel`).
+- [ ] If Släppunkt returns, keep the release-point slider within its valid range when filtering out longer runs; invalidate or recompute results when the selected point becomes unusable (`ReleasePointControls`).
 - [ ] Handle GPS stream failures explicitly: stop presenting a growing recording timer as healthy after the subscription ends, clear stale speed, preserve collected data, and support controlled recovery (`DataRecorder`). Prioritize this and stale analysis before wider field testing.
 - [ ] Require actual movement before automatic stop/save, using fresh valid GPS data and elapsed time rather than only a count of points. Waiting still before a run must not save it automatically (`RunRecorderViewModel`).
 - [ ] Define and implement interruption handling for an active recording. Backgrounding, screen lock and sensor gaps must preserve collected data and expose interrupted runs; input pausing and screen wakefulness do not provide that transition.
@@ -55,6 +50,7 @@
 
 ## UI polish
 
+- [x] Keep feedback contact actions usable in wide layouts and after rotation, with scroll access on narrow screens with large text.
 - [ ] Verify the field-feedback UX fixes on Android and iPhone with gloves: fixed `Lägg till` action above the keyboard, full notes, long-note scrolling and automatic editor positioning above the tabs as the iPhone keyboard opens, autosave on pause/blur/back/app switching, and recovery with `Ångra ändringar` before leaving the test.
 
 - [ ] Prevent the final distance-axis label from overlapping its neighboring tick

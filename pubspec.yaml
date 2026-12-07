@@ -19,8 +19,8 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+7
 
 environment:
-  sdk: ^3.13.7
-  flutter: '>=3.47.9'
+  sdk: ^3.14.2
+  flutter: '>=3.50.2'
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -32,9 +32,7 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^2.0.0
+  material_ui: ^1.12.0
   geolocator: ^14.1.2
   path_provider: ^2.1.6
   share_plus: ^13.3.1

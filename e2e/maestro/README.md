@@ -22,6 +22,20 @@ The files under `_helpers` and `volume_steps` are reusable pieces and are not
 standalone tests. Run the suite through the script instead of pointing Maestro
 at the whole directory.
 
+`02_record_and_analyze.yaml` checks a saved run in `Översikt`, switches through
+`Testet` and `Åkprofil`, and verifies that filtering hides and restores the run.
+It also opens the bundled example to check the profile curves and speed-difference
+reference. Mocked locations on the Android 17 emulator can report zero speed
+despite changing coordinates, so the recorded-run check does not require a
+usable speed profile. These journeys do not validate GPS measurement accuracy.
+
+When replacing a new test's date-based name (`Glidtest d/m HH:mm`, at most 20
+characters), flows explicitly erase 20 characters instead of using the default
+native clear-all call, which can stall on the Android emulator.
+
+The initial home-screen wait allows up to two minutes for a fresh debug launch
+and example-data installation on a slow emulator.
+
 `04_edit_test_info.yaml` covers editing before and after recording a run:
 
 - Direct note editing and saving with the keyboard open.
@@ -37,9 +51,9 @@ at the whole directory.
 
 The volume journey additionally sends short volume presses during editing and
 an actual 800 ms press between steps 04 and 05. It verifies that editing stays
-open even after switching to `Översikt`, then saves and sends another long press
-to verify `Nytt åk` works again. The selected skis must remain available and an
-unselected reserve ski must stay excluded.
+open even after switching to `Översikt`, then finishes editing and sends another
+long press to verify `Nytt åk` works again. The selected skis must remain available
+and an unselected reserve ski must stay excluded.
 
 To run only the editing journey after building and installing the isolated APK:
 

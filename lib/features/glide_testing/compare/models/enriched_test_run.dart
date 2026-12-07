@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skidpark/features/glide_testing/compare/models/calculated_position.dart';
 import 'package:skidpark/theme/distinct_colors.dart';
 
@@ -42,7 +42,6 @@ class EnrichedTestRun {
   }
 
   Color _createColor() {
-
     return runColors[(math.max(0, runNumber - 1)) % runColors.length];
     // final hue =
     //     (runNumber * 137) % 360; // 137 is a prime for better distribution

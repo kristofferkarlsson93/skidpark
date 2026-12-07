@@ -70,7 +70,7 @@ tags:
 - inputText: "54321"
 - hideKeyboard
 - extendedWaitUntil:
-    visible: "Sparat automatiskt"
+    visible: "[\\s\\S]*Sparat automatiskt[\\s\\S]*"
     timeout: 5000
 - scrollUntilVisible:
     element:
@@ -158,7 +158,7 @@ tags:
 - assertVisible: "Graf med 1 åk"
 - assertVisible: "Åk 1 - Infoskida[\\s\\S]*"
 - tapOn: "Testet[\\s\\S]*"
-- assertVisible: "2026-10-30 08:15 -5"
+- assertVisible: "[\\s\\S]*2026-10-30 08:15 -5[\\s\\S]*"
 - tapOn: "Klar"
 - stopApp
 - launchApp
@@ -177,7 +177,7 @@ tags:
 - back
 
 # Exempeltestet förblir skrivskyddat.
-- tapOn: "Exempeltest: fyra glidåk[\\s\\S]*"
+- tapOn: "Exempeltest[\\s\\S]*"
 - tapOn: "Testet[\\s\\S]*"
 - assertVisible: "[\\s\\S]*Exempeltest · kan inte redigeras[\\s\\S]*"
 - assertNotVisible: "Redigera testnamn"

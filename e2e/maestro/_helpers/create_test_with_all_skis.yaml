@@ -7,7 +7,7 @@ appId: com.krikar.skidpark.skidpark.e2e
 - assertVisible: "Nytt glidtest"
 - tapOn:
     id: "glide-test-name-field"
-- eraseText
+- eraseText: 20
 - inputText: ${TEST_NAME}
 - pressKey: back
 - assertVisible: "Nytt glidtest"

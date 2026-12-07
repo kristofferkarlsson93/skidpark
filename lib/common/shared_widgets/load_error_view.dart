@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A consistent retry state for screens that fail to load local data.
 class LoadErrorView extends StatelessWidget {

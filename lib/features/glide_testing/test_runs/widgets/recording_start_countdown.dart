@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Opaque so recording readiness cannot be confused with ski selection.
 class RecordingStartCountdown extends StatelessWidget {

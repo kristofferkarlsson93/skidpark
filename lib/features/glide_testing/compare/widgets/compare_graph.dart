@@ -1,16 +1,20 @@
 import 'dart:math';
 
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:skidpark/features/glide_testing/compare/models/graph_line.dart';
 import 'package:skidpark/features/glide_testing/compare/widgets/side_scrolled_run_legend.dart';
+
+import '../services/run_comparison.dart';
 
 class CompareGraph extends StatelessWidget {
   final List<GraphLine> lines;
   final double maxY;
   final Widget emptyGraphContent;
   final double? maybeVerticalLineXCoordinate;
+  final DistanceWindow? window;
+  final double? threshold;
   final bool isFullscreen;
   final int? highlightedLineId;
 
@@ -21,6 +25,8 @@ class CompareGraph extends StatelessWidget {
     required this.emptyGraphContent,
     this.maybeVerticalLineXCoordinate,
     this.highlightedLineId,
+    this.window,
+    this.threshold,
     this.isFullscreen = false,
   });
 
@@ -120,6 +126,8 @@ class CompareGraph extends StatelessWidget {
             emptyGraphContent: emptyGraphContent,
             maybeVerticalLineXCoordinate: maybeVerticalLineXCoordinate,
             highlightedLineId: highlightedLineId,
+            window: window,
+            threshold: threshold,
             isFullscreen: true,
           ),
         ),
@@ -186,10 +194,31 @@ class CompareGraph extends StatelessWidget {
       );
     }
 
-    final graphMaxY = _calculateExtendedMaxY(maxY);
+    final graphMaxY = _calculateExtendedMaxY(max(maxY, threshold ?? 0));
     return LineChartData(
       lineTouchData: getLineTouchData(theme),
-      extraLinesData: extraLines,
+      rangeAnnotations: RangeAnnotations(
+        verticalRangeAnnotations: [
+          if (window case final w?)
+            VerticalRangeAnnotation(
+              x1: w.start.toDouble(),
+              x2: w.end.toDouble(),
+              color: theme.colorScheme.primary.withAlpha(45),
+            ),
+        ],
+      ),
+      extraLinesData: threshold == null
+          ? extraLines
+          : ExtraLinesData(
+              horizontalLines: [
+                HorizontalLine(
+                  y: threshold!,
+                  color: theme.colorScheme.primary,
+                  strokeWidth: 1.5,
+                  dashArray: [4, 4],
+                ),
+              ],
+            ),
       maxY: graphMaxY,
       minY: 0,
       minX: 0,
@@ -204,6 +233,11 @@ class CompareGraph extends StatelessWidget {
             showTitles: true,
             reservedSize: 50,
             getTitlesWidget: (value, meta) {
+              if (value != meta.max &&
+                  value != 0 &&
+                  meta.max - value < meta.appliedInterval * .75) {
+                return const SizedBox.shrink();
+              }
               return Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(

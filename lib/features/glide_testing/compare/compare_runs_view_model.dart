@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:developer';
 
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:skidpark/common/database/database.dart';
 import 'package:skidpark/common/database/models/exported_glide_test.dart';
 import 'package:skidpark/common/database/repository/glide_test_repository.dart';
@@ -15,6 +15,7 @@ import 'package:skidpark/features/glide_testing/compare/widgets/release_point_an
 import 'package:skidpark/features/glide_testing/models/decoded_test_run.dart';
 
 import 'test_notes_view_model.dart';
+import 'services/run_comparison.dart';
 
 class CompareRunsViewModel extends ChangeNotifier {
   final TestRunRepository _testRunRepository;
@@ -43,6 +44,119 @@ class CompareRunsViewModel extends ChangeNotifier {
   final List<int> _deselectedRunIds = [];
 
   AnalysisPage _activeAnalysisPage = AnalysisPage.overview;
+
+  final _traces = <int, ComparisonTrace>{};
+  ComparisonWindows _automaticWindows = const ComparisonWindows(null, null);
+  final _customWindows = <ProfileQuestion, DistanceWindow>{};
+  int maxWindowMeter = 0;
+  ComparisonWindows get windows => ComparisonWindows(
+    _customWindows[ProfileQuestion.earlyChange] ?? _automaticWindows.early,
+    _customWindows[ProfileQuestion.lateLoss] ?? _automaticWindows.late,
+  );
+
+  DistanceWindow? automaticWindow(ProfileQuestion question) =>
+      question == ProfileQuestion.earlyChange
+      ? _automaticWindows.early
+      : _automaticWindows.late;
+
+  int comparableRunCount(ProfileQuestion question) => currentSelectedTestRuns
+      .where(
+        (run) =>
+            _traces[run.id]?.measure(
+              question,
+              windows,
+              speedThreshold.toDouble(),
+            ) !=
+            null,
+      )
+      .length;
+
+  void setProfileWindow(ProfileQuestion question, DistanceWindow? window) {
+    if (question == ProfileQuestion.timeAbove) return;
+    if (window == null) {
+      _customWindows.remove(question);
+    } else {
+      if (window.start < 0 ||
+          window.end > maxWindowMeter ||
+          window.end - window.start < 10) {
+        return;
+      }
+      _customWindows[question] = window;
+    }
+    notifyListeners();
+  }
+
+  void _updateWindowBounds() {
+    _automaticWindows = ComparisonWindows.forTest(_traces.values);
+    maxWindowMeter = 0;
+    for (final trace in _traces.values) {
+      final endMeter = trace.reach.floor();
+      if (endMeter > maxWindowMeter) maxWindowMeter = endMeter;
+    }
+    _customWindows.removeWhere((_, window) => window.end > maxWindowMeter);
+  }
+
+  ProfileQuestion profileQuestion = ProfileQuestion.earlyChange;
+  int speedThreshold = 20;
+  double? comparisonMeter;
+  bool inspectDifferenceAtMeter = false;
+
+  void setInspectDifferenceAtMeter(bool inspect) {
+    inspectDifferenceAtMeter = inspect;
+    notifyListeners();
+  }
+
+  final _referenceIds = <bool, int>{};
+
+  List<ComparisonGroup> get comparisonGroups {
+    final selected = currentSelectedTestRuns;
+    return currentDisplayRuns
+        .map(
+          (display) => ComparisonGroup(
+            display,
+            useAverageView
+                ? selected.where((run) => run.skiId == display.skiId).toList()
+                : [display],
+            _traces,
+          ),
+        )
+        .toList();
+  }
+
+  final _differenceCurves = <int, DifferenceCurve>{};
+
+  DifferenceCurve differenceCurve(
+    ComparisonGroup group,
+    ComparisonGroup reference,
+  ) => _differenceCurves.putIfAbsent(
+    group.display.id,
+    () => DifferenceCurve.between(group, reference),
+  );
+
+  int? get referenceId => _referenceIds[useAverageView];
+
+  void setReference(int id) {
+    _differenceCurves.clear();
+    _referenceIds[useAverageView] = id;
+    _highlightedRunId = null;
+    notifyListeners();
+  }
+
+  void setComparisonMeter(double distanceMeters) {
+    comparisonMeter = distanceMeters;
+    notifyListeners();
+  }
+
+  void setProfileQuestion(ProfileQuestion question) {
+    profileQuestion = question;
+    notifyListeners();
+  }
+
+  void setSpeedThreshold(int speed) {
+    speedThreshold = speed;
+    profileQuestion = ProfileQuestion.timeAbove;
+    notifyListeners();
+  }
 
   double? _releasePoint;
 
@@ -154,11 +268,10 @@ class CompareRunsViewModel extends ChangeNotifier {
   }
 
   CompareRunsViewModel({
-    required testRunRepository,
+    required this._testRunRepository,
     required GlideTestRepository glideTestRepository,
     required int glideTestId,
-  }) : _testRunRepository = testRunRepository,
-       _glideTestRepository = glideTestRepository {
+  }) : _glideTestRepository = glideTestRepository {
     log("Starting CompareRunsViewModel for glideTest $glideTestId");
     notesEditor = TestNotesViewModel(glideTestRepository, glideTestId)
       ..addListener(notifyListeners);
@@ -180,10 +293,7 @@ class CompareRunsViewModel extends ChangeNotifier {
       _deselectedRunIds.add(testRun.id);
     }
 
-    if (_useAverageView) {
-      _recalculateAverages();
-    }
-    _recalculateReleasePointAnalysisIfActive();
+    _refreshSelection();
     notifyListeners();
   }
 
@@ -197,10 +307,7 @@ class CompareRunsViewModel extends ChangeNotifier {
       _deselectedRunIds.clear();
     }
 
-    if (_useAverageView) {
-      _recalculateAverages();
-    }
-    _recalculateReleasePointAnalysisIfActive();
+    _refreshSelection();
     notifyListeners();
   }
 
@@ -215,7 +322,6 @@ class CompareRunsViewModel extends ChangeNotifier {
 
   void setCurrentAnalysisPage(AnalysisPage page) {
     _activeAnalysisPage = page;
-    _recalculateReleasePointAnalysisIfActive();
     notifyListeners();
   }
 
@@ -225,16 +331,16 @@ class CompareRunsViewModel extends ChangeNotifier {
   }
 
   void toggleAverageView(bool shouldUse) {
+    _differenceCurves.clear();
     _useAverageView = shouldUse;
     _highlightedRunId = null;
     if (shouldUse) {
       _recalculateAverages();
     }
-    _recalculateReleasePointAnalysisIfActive();
     notifyListeners();
   }
 
-  toggleHighlightedRun(int runId) {
+  void toggleHighlightedRun(int runId) {
     if (_highlightedRunId == runId) {
       _highlightedRunId = null;
     } else {
@@ -280,6 +386,9 @@ class CompareRunsViewModel extends ChangeNotifier {
     _testRuns.removeWhere((run) => run.id == testRunId);
     if (_highlightedRunId == testRunId) _highlightedRunId = null;
     _deselectedRunIds.remove(testRunId);
+    _traces.remove(testRunId);
+    _updateWindowBounds();
+    _refreshSelection();
     notifyListeners();
 
     _testRunRepository.deleteById(testRunId);
@@ -295,14 +404,8 @@ class CompareRunsViewModel extends ChangeNotifier {
               _glideTest?.useSensorFusion != test.useSensorFusion;
           _glideTest = test;
           notesEditor.updateSavedNotes(test.notes);
-          if (sensorFusionChanged) {
-            _recalculate();
-            if (_useAverageView) {
-              _recalculateAverages();
-            }
-          } else {
-            notifyListeners();
-          }
+          if (sensorFusionChanged) _recalculate();
+          notifyListeners();
         });
   }
 
@@ -312,10 +415,6 @@ class CompareRunsViewModel extends ChangeNotifier {
         .listen((storedRuns) {
           _rawRuns = storedRuns;
           _recalculate();
-          if (_useAverageView) {
-            _recalculateAverages();
-          }
-          _recalculateReleasePointAnalysisIfActive();
           notifyListeners();
         });
   }
@@ -323,17 +422,27 @@ class CompareRunsViewModel extends ChangeNotifier {
   void _recalculate() {
     log("Recalculating runs. SensorFusion: $useSensorFusion");
 
-    if (_rawRuns.isEmpty) {
-      _testRuns = [];
-      notifyListeners();
-      return;
+    _traces.clear();
+    _testRuns = _rawRuns.map(_calculateTestRunData).toList();
+    _updateWindowBounds();
+    _refreshSelection();
+  }
+
+  void _refreshSelection() {
+    _differenceCurves.clear();
+    if (useAverageView) _recalculateAverages();
+    final selected = currentSelectedTestRuns;
+    for (final mode in [false, true]) {
+      // Averaged runs use the negative ski ID as their display ID.
+      final ids = selected.map((r) => mode ? -r.skiId : r.id);
+      if (!ids.contains(_referenceIds[mode])) {
+        if (ids.isEmpty) {
+          _referenceIds.remove(mode);
+        } else {
+          _referenceIds[mode] = ids.first;
+        }
+      }
     }
-
-    _testRuns = _rawRuns.map((run) {
-      return _calculateTestRunData(run);
-    }).toList();
-
-    notifyListeners();
   }
 
   void _recalculateAverages() {
@@ -344,8 +453,7 @@ class CompareRunsViewModel extends ChangeNotifier {
   }
 
   void _recalculateReleasePointAnalysisIfActive() {
-    if (_activeAnalysisPage == AnalysisPage.releasePoint &&
-        _releasePointAnalysisMode == ReleasePointAnalysisMode.view) {
+    if (_releasePointAnalysisMode == ReleasePointAnalysisMode.view) {
       final runs = _useAverageView
           ? _averageRunPerSki
           : currentSelectedTestRuns;
@@ -359,11 +467,29 @@ class CompareRunsViewModel extends ChangeNotifier {
   EnrichedTestRun _calculateTestRunData(DecodedTestRun storedRun) {
     // calculate max speed on raw data, to not lose speed by interpolation.
     final maxSpeed = RunDataProcessor.calculateMaxSpeed(storedRun.gpsData);
-    final normalizedPositions = RunDataProcessor.processRun(
+    final validFixes = {
+      for (final event in storedRun.gpsEvents)
+        if (event.usableSpeed) event.position,
+    };
+    final timed = RunDataProcessor.calculateTimedPositions(
+      usableSpeedFixes: validFixes,
       rawPositions: storedRun.gpsData,
       accelerometerReadings: storedRun.accelerometerEvents,
       useSensorFusion: useSensorFusion,
     );
+    _traces[storedRun.id] = ComparisonTrace(
+      timed,
+      validFixes.map((p) => p.timestamp).toSet(),
+      missingFinish:
+          timed.isNotEmpty &&
+          storedRun.gpsEvents.isNotEmpty &&
+          ((useSensorFusion && storedRun.accelerometerEvents.isNotEmpty) ||
+              !storedRun.gpsEvents.last.usableSpeed) &&
+          storedRun.gpsEvents.last.position.timestamp.isAfter(
+            timed.last.timestamp,
+          ),
+    );
+    final normalizedPositions = RunDataProcessor.resampleByDistance(timed, 2);
     final totalDistance = normalizedPositions.isNotEmpty
         ? normalizedPositions.last.distanceTraveled
         : 0.0;

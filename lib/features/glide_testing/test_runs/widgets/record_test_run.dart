@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:skidpark/features/glide_testing/test_runs/widgets/gps_accuracy_banner.dart';
 import 'package:skidpark/features/glide_testing/test_runs/widgets/stop_and_save_button.dart';
@@ -53,7 +53,9 @@ class RecordTestRun extends StatelessWidget {
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: theme.colorScheme.error.withOpacity(0.5),
+                            color: theme.colorScheme.error.withValues(
+                              alpha: 0.5,
+                            ),
                             blurRadius: 8,
                             spreadRadius: 2,
                           ),
@@ -80,7 +82,9 @@ class RecordTestRun extends StatelessWidget {
                     color: theme.colorScheme.surfaceContainerLow,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: theme.colorScheme.outlineVariant.withOpacity(0.3),
+                      color: theme.colorScheme.outlineVariant.withValues(
+                        alpha: 0.3,
+                      ),
                     ),
                   ),
                   child: Row(
@@ -156,8 +160,8 @@ class RecordTestRun extends StatelessWidget {
                     color: theme.colorScheme.surface,
                     border: Border(
                       top: BorderSide(
-                        color: theme.colorScheme.outlineVariant.withOpacity(
-                          0.2,
+                        color: theme.colorScheme.outlineVariant.withValues(
+                          alpha: 0.2,
                         ),
                       ),
                     ),

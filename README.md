@@ -38,14 +38,16 @@ for new users. Keep experimental recordings out of `assets/`.
 
 ## Getting started
 
-The verified toolchain is Flutter 3.47.9 with Dart 3.13.7. Android uses the
-Gradle 8.14.8 wrapper (AGP 8.13.2 and Kotlin 2.3.21). Install Android SDK
+The verified toolchain target is Flutter 3.50.2 with Dart 3.14.2. Android uses
+the Gradle 9.5.0 wrapper (AGP 9.3.1 and Kotlin 2.4.20). Install Android SDK
 command-line tools as well: Flutter uses `apkanalyzer` to validate release
-app bundles.
+app bundles. Java 17 or newer is required for the Android build.
 
-Flutter 3.50.1 is deliberately deferred: its minimum Android build-tool
-versions require a coordinated Gradle 9 / AGP 9 / Kotlin 2.4 migration.
-Do not upgrade Flutter independently of that toolchain work.
+The UI uses Flutter's standalone `material_ui` package. The Android app host
+contains Java sources only and does not apply the Kotlin plugin. Kotlin 2.4.20
+and the legacy Kotlin/Android DSL compatibility flags remain for native plugin
+dependencies; `flutter_email_sender_method_channel` still applies the legacy
+Kotlin plugin unconditionally.
 
 The temporary `sensors_plus` override uses the public fork at
 `https://github.com/kristofferkarlsson93/plus_plugins`, pinned to commit

@@ -9,6 +9,8 @@ import '../models/calculated_position.dart';
 import 'low_pass_filter.dart';
 
 class RunDataProcessor {
+  static const double _finishSpeedMs = 0.15;
+
   // Constants for trimming
   static const double _triggerSpeedMs = 0.8; // ~3 km/h
   static const double _staticSpeedThresholdMs = 0.1; // Almost standing still
@@ -22,6 +24,25 @@ class RunDataProcessor {
     List<RawAccelerometerEvent>? accelerometerReadings,
     double resampleIntervalMeters = 2.0,
     bool useSensorFusion = false,
+    Set<Position>? usableSpeedFixes,
+  }) {
+    return resampleByDistance(
+      calculateTimedPositions(
+        rawPositions: rawPositions,
+        accelerometerReadings: accelerometerReadings,
+        useSensorFusion: useSensorFusion,
+        usableSpeedFixes: usableSpeedFixes,
+      ),
+      resampleIntervalMeters,
+    );
+  }
+
+  /// Original measurement times on the same integrated-distance axis as the graph.
+  static List<CalculatedPosition> calculateTimedPositions({
+    required List<Position> rawPositions,
+    List<RawAccelerometerEvent>? accelerometerReadings,
+    bool useSensorFusion = false,
+    Set<Position>? usableSpeedFixes,
   }) {
     if (rawPositions.length < 2) return [];
 
@@ -31,57 +52,78 @@ class RunDataProcessor {
       return [];
     }
 
-    final trimmedGpsPositions = rawPositions.sublist(
-      startAndStop.start,
-      startAndStop.stop + 1,
-    );
-
-    List<RawAccelerometerEvent> trimmedAccelEvents = [];
-    if (accelerometerReadings != null && accelerometerReadings.isNotEmpty) {
-      trimmedAccelEvents = _sliceAccelData(
+    if (useSensorFusion &&
+        accelerometerReadings != null &&
+        accelerometerReadings.isNotEmpty) {
+      // Inspect the complete finish: a later moving fix can disprove a stop.
+      final gps = rawPositions.sublist(startAndStop.start)
+        ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+      final accel = _sliceAccelData(
         accelerometerReadings,
-        trimmedGpsPositions.first.timestamp,
-        trimmedGpsPositions.last.timestamp,
+        gps.first.timestamp,
+        gps.last.timestamp,
       );
+      if (accel.isNotEmpty) {
+        return _calculateRawCumulativeDistance(
+          _replayFusion(gps, accel, usableSpeedFixes),
+        );
+      }
     }
-
-    List<Position> processedPositions = trimmedGpsPositions;
-
-    if (useSensorFusion && trimmedAccelEvents.isNotEmpty) {
-      processedPositions = _fuseGpsAndAccel(
-        trimmedGpsPositions,
-        trimmedAccelEvents,
-      );
-    }
-
-    final calculatedPositions = _calculateRawCumulativeDistance(
-      processedPositions,
+    return _calculateRawCumulativeDistance(
+      rawPositions.sublist(startAndStop.start, startAndStop.stop + 1),
     );
+  }
 
-    if (calculatedPositions.isEmpty) return [];
+  static List<Position> _replayFusion(
+    List<Position> gpsFixes,
+    List<RawAccelerometerEvent> accelerometerSamples,
+    Set<Position>? usableSpeedFixes,
+  ) {
+    bool hasUsableSpeed(Position fix) =>
+        usableSpeedFixes?.contains(fix) ??
+        (fix.hasSpeed && fix.speed.isFinite && fix.speed >= 0);
+    final lastMeasuredIndex = gpsFixes.lastIndexWhere(hasUsableSpeed);
+    if (lastMeasuredIndex < 0) return [];
+    // A later moving fix rules out all earlier candidates, including a dip
+    // between descents. Two consecutive low-speed fixes confirm the finish.
+    final lastMovingIndex = gpsFixes.lastIndexWhere(
+      (fix) => hasUsableSpeed(fix) && fix.speed > _finishSpeedMs,
+    );
+    bool followsPreviousFix(int secondFixIndex) {
+      final elapsed = gpsFixes[secondFixIndex].timestamp.difference(
+        gpsFixes[secondFixIndex - 1].timestamp,
+      );
+      return elapsed > Duration.zero && elapsed <= const Duration(seconds: 2);
+    }
 
-    final startOffset = calculatedPositions.first.distanceTraveled;
-    final finalPositions = calculatedPositions
-        .map(
-          (p) => CalculatedPosition(
-            p.speed,
-            p.timestamp,
-            p.distanceTraveled - startOffset,
-          ),
-        )
-        .toList();
-
-    // Maybe add this to force 0 as stop.
-    // if (finalPositions.isNotEmpty && finalPositions.last.speed > 0.01) {
-    //   final last = finalPositions.last;
-    //   finalPositions.add(CalculatedPosition(
-    //       0.0, // Tvinga noll
-    //       last.timestamp.add(const Duration(milliseconds: 500)),
-    //       last.distanceTraveled + 0.2 // Liten distans för lutning
-    //   ));
-    // }
-
-    return _resampleByDistance(finalPositions, resampleIntervalMeters);
+    for (
+      var secondFixIndex = lastMovingIndex + 2;
+      secondFixIndex <= lastMeasuredIndex;
+      secondFixIndex++
+    ) {
+      if (!hasUsableSpeed(gpsFixes[secondFixIndex - 1]) ||
+          !hasUsableSpeed(gpsFixes[secondFixIndex]) ||
+          !followsPreviousFix(secondFixIndex)) {
+        continue;
+      }
+      var afterStopSamples = secondFixIndex + 1;
+      while (afterStopSamples <= lastMeasuredIndex &&
+          hasUsableSpeed(gpsFixes[afterStopSamples]) &&
+          followsPreviousFix(afterStopSamples)) {
+        afterStopSamples++;
+      }
+      return [
+        ..._fuseGpsAndAccel(
+          gpsFixes.sublist(0, secondFixIndex - 1),
+          accelerometerSamples,
+        ),
+        ...gpsFixes.getRange(secondFixIndex - 1, afterStopSamples),
+      ];
+    }
+    return _fuseGpsAndAccel(
+      gpsFixes.sublist(0, lastMeasuredIndex + 1),
+      accelerometerSamples,
+    );
   }
 
   static ({int start, int stop})? _findStartAndStopIndices(
@@ -144,13 +186,12 @@ class RunDataProcessor {
 
   /// This method "replays" the run chronologically to combine GPS and Accelerometer data.
   /// It uses a Kalman Filter to smooth out the speed curve, but ignores accelerometer
-  /// data when the speed is below the trigger threshold (to avoid handling noise).
+  /// data until GPS reaches the start threshold. The caller handles the finish.
   static List<Position> _fuseGpsAndAccel(
     List<Position> gpsPositions,
     List<RawAccelerometerEvent> accelReadings,
   ) {
-    // 1. Sort lists by time to ensure chronological playback
-    gpsPositions.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+    // GPS is already in chronological order.
     accelReadings.sort((a, b) => a.timestamp.compareTo(b.timestamp));
 
     List<Position> fusedGpsPoints = [];
@@ -301,7 +342,7 @@ class RunDataProcessor {
   }
 
   // Create points at specific distances, so that all runs will have the same points.
-  static List<CalculatedPosition> _resampleByDistance(
+  static List<CalculatedPosition> resampleByDistance(
     List<CalculatedPosition> input,
     double interval,
   ) {
@@ -346,10 +387,10 @@ class RunDataProcessor {
     final pBefore = input[afterIndex - 1];
     final pAfter = input[afterIndex];
 
-    return _interpolateBetween(pBefore, pAfter, targetDist);
+    return interpolateBetween(pBefore, pAfter, targetDist);
   }
 
-  static CalculatedPosition _interpolateBetween(
+  static CalculatedPosition interpolateBetween(
     CalculatedPosition pBefore,
     CalculatedPosition pAfter,
     double targetDist,

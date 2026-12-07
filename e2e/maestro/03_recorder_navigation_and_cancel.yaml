@@ -32,7 +32,7 @@ tags:
 - tapOn: "Skapa mitt första test"
 - tapOn:
     id: "glide-test-name-field"
-- eraseText
+- eraseText: 20
 - inputText: "Navigationstest"
 - pressKey: back
 - assertVisible: "Nytt glidtest"

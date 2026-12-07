@@ -1,1 +1,1 @@
-enum AnalysisPage { overview, releasePoint, testInfo }
+enum AnalysisPage { overview, speedDifference, runProfile, testInfo }
