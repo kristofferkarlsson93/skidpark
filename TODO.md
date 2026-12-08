@@ -22,7 +22,7 @@
 ## Improvements if we continue in the current direction
 
 - [x] Enable local iOS builds, Simulator testing, and installation on an iPhone. See the [build instructions](docs/ios/README.md).
-- [ ] Complete physical iOS checks: denied/reduced location permission, repeated recordings, start/stop/save/cancel/back, screen lock, app switching, calls, sensor interruptions, file import/sharing and iPad layout. Verify gesture selection and countdown, haptics without spoken or other app audio, and restoration of normal screen sleep. Repeat Android short/long volume actions in overview and ski selection.
+- [ ] Complete physical iOS checks: denied/reduced location permission, repeated recordings, start/stop/save/cancel/back, screen lock, app switching, calls, sensor interruptions, and file import/sharing. Verify gesture selection and countdown, haptics without spoken or other app audio, and restoration of normal screen sleep. Repeat Android short/long volume actions in overview and ski selection.
 - [x] Limit location services to the recording route, entered after `Nytt åk`.
 - [ ] Measure and reduce battery use during active GPS recording.
 - [x] Let users choose a subset of skis for each test session.
@@ -60,9 +60,9 @@
 ## Feedback delivery checks
 
 - [ ] Verify feedback on physical Android and iPhone: recipient, editable body,
-  JSON attachment, send/cancel, unavailable email, export fallback, and iPad
-  share-sheet placement. Check large test attachments against mail size limits.
-- [ ] Replace the shared feedback address when the Glidlabbet mailbox is ready.
+  JSON attachment, send/cancel, unavailable email, and export fallback. Check
+  large test attachments against mail size limits.
+- [x] Use the Glidlabbet mailbox for app feedback.
 
 ## Before public distribution
 

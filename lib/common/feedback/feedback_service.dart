@@ -3,7 +3,7 @@ import 'package:flutter_email_sender/flutter_email_sender.dart';
 import '../utils/device_info.dart';
 
 class FeedbackService {
-  static const emailAddress = 'minskidpark@gmail.com';
+  static const emailAddress = 'glidlabbet@gmail.com';
 
   static Future<void> compose({
     String? testTitle,

@@ -1,7 +1,8 @@
 # Bygga och köra på iOS
 
 Projektet använder Swift Package Manager för native-pluginer och har iOS 15
-som lägsta version. Använd `scripts/flutter_ios.sh` vid iOS-kommandon. Skriptet
+som lägsta version. Appen byggs för iPhone och kan köras i
+iPhone-kompatibilitetsläge på iPad. Använd `scripts/flutter_ios.sh` vid iOS-kommandon. Skriptet
 sätter `BYPASS_PERMISSION_LOCATION_ALWAYS=1` när geolocators Swift-paket löses
 och byggs. Appen använder platsåtkomst medan den är synlig; lägg inte till
 bakgrundsplatsåtkomst som en rutinåtgärd.
