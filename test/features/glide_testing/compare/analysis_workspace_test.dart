@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
@@ -25,8 +27,53 @@ import 'package:skidpark/features/glide_testing/test_runs/models/raw_gps_event.d
 import 'package:skidpark/features/glide_testing/test_runs/models/raw_accelerometer_event.dart';
 import 'package:skidpark/features/glide_testing/test_runs/models/sensor_recording_metadata.dart';
 import 'package:skidpark/theme/app_theme.dart';
+import 'package:skidpark/features/glide_testing/import/glide_test_import_service.dart';
 
 void main() {
+  final fjatenExport = File(
+    'user_data/exported_tests/kristoffer_2_Fjten_slutbacken_2026-01-09.json',
+  );
+  testWidgets(
+    'Fjäten import plots zero-speed finishes for all runs and ski averages',
+    (tester) async {
+      final database = AppDatabase(NativeDatabase.memory());
+      final testId = await GlideTestImportService(database).importJson(
+        fjatenExport.readAsStringSync(),
+        asExample: false,
+      );
+      await GlideTestRepository(database).setUseSensorFusion(testId, false);
+      final fixture = _Fixture(database, testId);
+      addTearDown(fixture.dispose);
+      await fixture.open(tester);
+
+      void expectStoppedCurves(int count) {
+        final graph = find.descendant(
+          of: find.byType(CompareGraph),
+          matching: find.byType(LineChart),
+        );
+        final curves = tester.widget<LineChart>(graph).data.lineBarsData;
+        expect(curves, hasLength(count));
+        for (final (index, curve) in curves.indexed) {
+          expect(curve.spots.last.x, greaterThan(0));
+          expect(curve.spots.any((point) => point.y > 0), isTrue);
+          expect(curve.spots.last.y, 0, reason: 'Curve ${index + 1} of $count');
+        }
+      }
+
+      expect(_viewModel(tester).useSensorFusion, isFalse);
+      expectStoppedCurves(8);
+
+      await tester.tap(find.byTooltip('Filtrera'));
+      await _settleInput(tester);
+      await tester.tap(find.text('Medelåk per skida'));
+      await _settleInput(tester);
+      expect(_viewModel(tester).useAverageView, isTrue);
+      expectStoppedCurves(4);
+      await _unmount(tester);
+    },
+    skip: !fjatenExport.existsSync(),
+  );
+
   testWidgets('test feedback explains raw data and can be cancelled', (
     tester,
   ) async {
@@ -839,6 +886,26 @@ void main() {
   );
 
   testWidgets(
+    'removing the highlighted ski restores the other curves and reference',
+    (tester) async {
+      final fixture = await _Fixture.create(runCount: 2, alternateSkis: true);
+      addTearDown(fixture.dispose);
+      await fixture.open(tester);
+      final viewModel = _viewModel(tester);
+      viewModel.toggleAverageView(true);
+      final firstSki = viewModel.currentDisplayRuns.first;
+      viewModel.setReference(firstSki.id);
+      viewModel.toggleHighlightedRun(firstSki.id);
+      viewModel.toggleSelectedTestRun(
+        viewModel.testRuns.firstWhere((run) => run.skiId == firstSki.skiId),
+      );
+      await _settleInput(tester);
+      expect(viewModel.highlightedRunId, isNull);
+      expect(viewModel.referenceId, viewModel.currentDisplayRuns.single.id);
+      await _unmount(tester);
+    },
+  );
+  testWidgets(
     'difference reference and profile threshold follow the shared selection',
     (tester) async {
       final fixture = await _Fixture.create(runCount: 3);
@@ -1299,6 +1366,7 @@ class _Fixture {
     int runCount = 0,
     bool isExample = false,
     int gpsSampleCount = 7,
+    bool alternateSkis = false,
     bool withAcceleration = false,
   }) async {
     final database = AppDatabase(NativeDatabase.memory());
@@ -1313,12 +1381,17 @@ class _Fixture {
     final skiId = await database
         .into(database.storedSki)
         .insert(StoredSkiCompanion.insert(name: 'SP1'));
+    final otherSkiId = alternateSkis
+        ? await database
+              .into(database.storedSki)
+              .insert(StoredSkiCompanion.insert(name: 'SP2'))
+        : skiId;
     final startedAt = DateTime.utc(2026, 1, 1);
     for (var index = 0; index < runCount; index++) {
       await TestRunRepository(database).storeTestRun(
         TestRunCandidate(
           startedAt: startedAt,
-          skiId: skiId,
+          skiId: index.isOdd ? otherSkiId : skiId,
           glideTestId: testId,
           elapsedSeconds: 5,
           gpsEvents: List.generate(

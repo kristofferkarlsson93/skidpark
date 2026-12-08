@@ -82,21 +82,8 @@ class IosMotionHandsFreeInput implements HandsFreeInput {
   }
 
   void _publishGuidance() {
-    final message = switch (_detector.progress) {
-      IosTiltProgress.calibrating => 'Håll skärmen uppåt och stilla ett ögonblick för att ställa in utgångsläget.',
-      IosTiltProgress.ready => 'Utgångsläget är klart. Du kan luta telefonen.',
-      IosTiltProgress.tiltFurtherLeft => 'Luta lite mer åt vänster.',
-      IosTiltProgress.tiltFurtherRight => 'Luta lite mer åt höger.',
-      IosTiltProgress.holdLeft => 'Vänsterlutning känns av.',
-      IosTiltProgress.holdRight => 'Högerlutning känns av.',
-      IosTiltProgress.returnToNeutral => 'Lutningen är registrerad. Återgå till utgångsläget för att byta skida.',
-      IosTiltProgress.settling => 'Återgår till utgångsläget.',
-      IosTiltProgress.motionBlocked =>
-        'Rörelse känns av. Återta ditt vanliga grepp och håll stilla en stund.',
-    };
-    if (message == _lastGuidance) return;
-    _lastGuidance = message;
-    _guidance.add(message);
+    // Keep instructions stable while the user moves the phone. The gesture
+    // state remains internal and continues to control ski selection.
   }
 
   @override

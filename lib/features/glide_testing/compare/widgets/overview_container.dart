@@ -20,8 +20,7 @@ class OverviewGraph extends StatelessWidget {
     final viewModel = context.watch<CompareRunsViewModel>();
     final controls = context.read<HandsFreeControlsFactory>();
     final selectedRuns = viewModel.currentDisplayRuns;
-    if (profile &&
-        selectedRuns.isNotEmpty &&
+    if (selectedRuns.isNotEmpty &&
         selectedRuns.every((r) => r.positionData.isEmpty)) {
       return const Center(
         child: Text('Åken saknar användbara hastighetspunkter.'),
@@ -40,6 +39,7 @@ class OverviewGraph extends StatelessWidget {
           ? viewModel.speedThreshold.toDouble()
           : null,
       lines: selectedRuns
+          .where((run) => run.positionData.isNotEmpty)
           .map(
             (r) => GraphLine.fromEnrichedTestRun(
               r,

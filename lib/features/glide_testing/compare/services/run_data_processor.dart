@@ -52,6 +52,9 @@ class RunDataProcessor {
       return [];
     }
 
+    bool hasUsableSpeed(Position fix) =>
+        usableSpeedFixes?.contains(fix) ??
+        (fix.hasSpeed && fix.speed.isFinite && fix.speed >= 0);
     if (useSensorFusion &&
         accelerometerReadings != null &&
         accelerometerReadings.isNotEmpty) {
@@ -65,25 +68,49 @@ class RunDataProcessor {
       );
       if (accel.isNotEmpty) {
         return _calculateRawCumulativeDistance(
-          _replayFusion(gps, accel, usableSpeedFixes),
+          _replayFusion(gps, accel, hasUsableSpeed),
         );
       }
     }
+    var endIndex = startAndStop.stop;
+    if (!hasUsableSpeed(rawPositions.last)) {
+      final lastMeasured = rawPositions.lastIndexWhere(hasUsableSpeed);
+      if (lastMeasured < startAndStop.start) return [];
+      final supportedEnd =
+          _hasStationaryTail(rawPositions, lastMeasured, hasUsableSpeed)
+          ? lastMeasured + 1
+          : lastMeasured;
+      endIndex = supportedEnd;
+    } else if (rawPositions.last.speed > 0) {
+      // Saving while gliding slowly can follow an earlier stationary fix.
+      endIndex = rawPositions.length - 1;
+    } else {
+      // A gradual slowdown may continue beyond the trimming window. Keep
+      // the first measured zero in the final stationary stretch.
+      var firstFinalZero = rawPositions.length - 1;
+      while (firstFinalZero > endIndex) {
+        final previous = rawPositions[firstFinalZero - 1];
+        if (!hasUsableSpeed(previous) || previous.speed != 0) break;
+        firstFinalZero--;
+      }
+      endIndex = firstFinalZero;
+    }
     return _calculateRawCumulativeDistance(
-      rawPositions.sublist(startAndStop.start, startAndStop.stop + 1),
+      rawPositions.sublist(startAndStop.start, endIndex + 1),
     );
   }
 
   static List<Position> _replayFusion(
     List<Position> gpsFixes,
     List<RawAccelerometerEvent> accelerometerSamples,
-    Set<Position>? usableSpeedFixes,
+    bool Function(Position) hasUsableSpeed,
   ) {
-    bool hasUsableSpeed(Position fix) =>
-        usableSpeedFixes?.contains(fix) ??
-        (fix.hasSpeed && fix.speed.isFinite && fix.speed >= 0);
     final lastMeasuredIndex = gpsFixes.lastIndexWhere(hasUsableSpeed);
     if (lastMeasuredIndex < 0) return [];
+    final inferredStop =
+        _hasStationaryTail(gpsFixes, lastMeasuredIndex, hasUsableSpeed)
+        ? gpsFixes[lastMeasuredIndex + 1]
+        : null;
     // A later moving fix rules out all earlier candidates, including a dip
     // between descents. Two consecutive low-speed fixes confirm the finish.
     final lastMovingIndex = gpsFixes.lastIndexWhere(
@@ -116,14 +143,110 @@ class RunDataProcessor {
         ..._fuseGpsAndAccel(
           gpsFixes.sublist(0, secondFixIndex - 1),
           accelerometerSamples,
+          hasUsableSpeed,
         ),
         ...gpsFixes.getRange(secondFixIndex - 1, afterStopSamples),
+        if (afterStopSamples == lastMeasuredIndex + 1 && inferredStop != null)
+          inferredStop,
       ];
     }
-    return _fuseGpsAndAccel(
+    final lastMeasuredFix = gpsFixes[lastMeasuredIndex];
+    if (lastMeasuredFix.speed == 0) {
+      return [
+        ..._fuseGpsAndAccel(
+          gpsFixes.sublist(0, lastMeasuredIndex),
+          accelerometerSamples,
+          hasUsableSpeed,
+        ),
+        lastMeasuredFix,
+      ];
+    }
+    final moving = _fuseGpsAndAccel(
       gpsFixes.sublist(0, lastMeasuredIndex + 1),
       accelerometerSamples,
+      hasUsableSpeed,
     );
+    if (inferredStop != null) {
+      // Use the time of the first stationary fix. Later fixes corroborate it;
+      // their handling motion must not add speed or distance.
+      moving.add(inferredStop);
+    }
+    return moving;
+  }
+
+  /// Conservative stop estimate for recordings that lose speed at the finish.
+  /// Require both a measured slowdown and several tightly clustered positions.
+  static bool _hasStationaryTail(
+    List<Position> fixes,
+    int lastMeasured,
+    bool Function(Position) hasUsableSpeed,
+  ) {
+    final firstStationary = lastMeasured + 1;
+    if (lastMeasured < 3 || fixes.length - firstStationary < 4) return false;
+    final approachStart = lastMeasured - 3;
+    final entry = fixes[approachStart];
+    final last = fixes[lastMeasured];
+    if (last.speed > 1.5 || entry.speed - last.speed < 1) return false;
+
+    final anchor = fixes[firstStationary];
+    if (fixes.last.timestamp.difference(anchor.timestamp) <
+        const Duration(seconds: 3)) {
+      return false;
+    }
+    for (var index = approachStart; index < fixes.length; index++) {
+      final fix = fixes[index];
+      if (!fix.accuracy.isFinite || fix.accuracy <= 0 || fix.accuracy > 10) {
+        return false;
+      }
+      if (index > approachStart) {
+        final elapsed = fix.timestamp.difference(fixes[index - 1].timestamp);
+        if (elapsed <= Duration.zero || elapsed > const Duration(seconds: 2)) {
+          return false;
+        }
+      }
+      if (index <= lastMeasured) {
+        // Ignore numerical differences below one millimetre per second.
+        final speedingUp =
+            index > approachStart && fix.speed - fixes[index - 1].speed > 0.001;
+        if (!hasUsableSpeed(fix) || speedingUp) return false;
+      } else if (hasUsableSpeed(fix) || fix.speed != 0) {
+        return false;
+      }
+      if (index >= lastMeasured) {
+        final separation = Geolocator.distanceBetween(
+          anchor.latitude,
+          anchor.longitude,
+          fix.latitude,
+          fix.longitude,
+        );
+        if (!separation.isFinite || separation > 1.5) return false;
+      }
+    }
+    return !_keepsAdvancing(fixes, approachStart, firstStationary);
+  }
+
+  /// A slow skier can stay inside the position tolerance while still moving
+  /// steadily away from the approach. In that case leave the finish open.
+  static bool _keepsAdvancing(
+    List<Position> fixes,
+    int approachStart,
+    int tailStart,
+  ) {
+    final approach = fixes[approachStart];
+    double distanceFromApproach(Position fix) => Geolocator.distanceBetween(
+      approach.latitude,
+      approach.longitude,
+      fix.latitude,
+      fix.longitude,
+    );
+    final initialDistance = distanceFromApproach(fixes[tailStart]);
+    var previousDistance = initialDistance;
+    for (final fix in fixes.skip(tailStart + 1)) {
+      final distance = distanceFromApproach(fix);
+      if (distance < previousDistance) return false;
+      previousDistance = distance;
+    }
+    return previousDistance - initialDistance >= 0.5;
   }
 
   static ({int start, int stop})? _findStartAndStopIndices(
@@ -190,6 +313,7 @@ class RunDataProcessor {
   static List<Position> _fuseGpsAndAccel(
     List<Position> gpsPositions,
     List<RawAccelerometerEvent> accelReadings,
+    bool Function(Position) hasUsableSpeed,
   ) {
     // GPS is already in chronological order.
     accelReadings.sort((a, b) => a.timestamp.compareTo(b.timestamp));
@@ -233,6 +357,7 @@ class RunDataProcessor {
       // If this is the first point above the threshold, initialize the filter now.
       kalmanFilter ??= SpeedKalmanFilter(initialSpeed: currentGpsPoint.speed);
 
+      final firstAccelIndex = accelIndex;
       // 3. "Catch up" with all accelerometer events that happened BEFORE this GPS point
       while (accelIndex < accelReadings.length &&
           accelReadings[accelIndex].timestamp.isBefore(
@@ -274,9 +399,22 @@ class RunDataProcessor {
         accelIndex++;
       }
 
+      // Without a prediction the filter can stay locked at its previous stop.
+      // Resume from the measured GPS speed when no motion samples arrived.
+      if (i > 0 &&
+          accelIndex == firstAccelIndex &&
+          hasUsableSpeed(currentGpsPoint)) {
+        kalmanFilter = SpeedKalmanFilter(initialSpeed: currentGpsPoint.speed);
+        accelSmoother.reset();
+      }
       // 4. UPDATE: Now that we have caught up to the current time,
       // correct the prediction using the actual GPS speed.
-      kalmanFilter.update(currentGpsPoint.speed, currentGpsPoint.speedAccuracy);
+      if (hasUsableSpeed(currentGpsPoint)) {
+        kalmanFilter.update(
+          currentGpsPoint.speed,
+          currentGpsPoint.speedAccuracy,
+        );
+      }
 
       // 5. Store the result
       // We create a new Position object that is identical to the GPS point,
@@ -368,6 +506,8 @@ class RunDataProcessor {
       output.add(input.last);
     } else if (output.isEmpty) {
       output.add(input.last);
+    } else {
+      output[output.length - 1] = input.last;
     }
 
     return output;

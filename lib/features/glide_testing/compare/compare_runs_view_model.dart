@@ -123,15 +123,15 @@ class CompareRunsViewModel extends ChangeNotifier {
         .toList();
   }
 
-  final _differenceCurves = <int, DifferenceCurve>{};
+  final _differenceCurves = <(int, int), DifferenceCurve>{};
 
   DifferenceCurve differenceCurve(
     ComparisonGroup group,
     ComparisonGroup reference,
-  ) => _differenceCurves.putIfAbsent(
+  ) => _differenceCurves.putIfAbsent((
     group.display.id,
-    () => DifferenceCurve.between(group, reference),
-  );
+    reference.display.id,
+  ), () => DifferenceCurve.between(group, reference));
 
   int? get referenceId => _referenceIds[useAverageView];
 
@@ -431,6 +431,9 @@ class CompareRunsViewModel extends ChangeNotifier {
   void _refreshSelection() {
     _differenceCurves.clear();
     if (useAverageView) _recalculateAverages();
+    if (!currentDisplayRuns.any((run) => run.id == _highlightedRunId)) {
+      _highlightedRunId = null;
+    }
     final selected = currentSelectedTestRuns;
     for (final mode in [false, true]) {
       // Averaged runs use the negative ski ID as their display ID.

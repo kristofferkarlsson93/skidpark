@@ -1,15 +1,9 @@
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GlideTestingIntroCard extends StatelessWidget {
-  const GlideTestingIntroCard({
-    super.key,
-    required this.onCreateTest,
-    this.onLongPressGuide,
-  });
+  const GlideTestingIntroCard({super.key, required this.onCreateTest});
 
   final VoidCallback onCreateTest;
-  final VoidCallback? onLongPressGuide;
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +61,6 @@ class GlideTestingIntroCard extends StatelessWidget {
               width: double.infinity,
               child: TextButton.icon(
                 onPressed: () => _showGuide(context),
-                onLongPress: kDebugMode ? onLongPressGuide : null,
                 icon: const Icon(Icons.info_outline_rounded, size: 19),
                 label: const Text('Så gör du ett glidtest'),
               ),

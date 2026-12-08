@@ -6,10 +6,17 @@ class RawGpsEvent {
   final Position position;
   // Older exports have numeric speeds but no availability flag.
   final bool legacySpeed;
-  bool get usableSpeed =>
-      position.speed.isFinite &&
-      position.speed >= 0 &&
-      (legacySpeed ? position.speed > 0 : position.hasSpeed);
+  bool get usableSpeed {
+    if (!position.hasSpeed || !position.speed.isFinite || position.speed < 0) {
+      return false;
+    }
+    if (!legacySpeed || position.speed > 0) return true;
+    // Older files could also store zero for a missing speed. A reported
+    // uncertainty alongside the zero is evidence of a speed measurement.
+    return position.hasSpeedAccuracy &&
+        position.speedAccuracy.isFinite &&
+        position.speedAccuracy > 0;
+  }
 
   /// Monotonic app time when the GPS event reached Dart. The provider's
   /// [Position.timestamp] remains the time when the position was measured.
@@ -44,7 +51,10 @@ class RawGpsEvent {
 
   Map<String, dynamic> toJson() {
     final fields = position.toJson();
-    if (legacySpeed) fields.remove('has_speed');
+    if (legacySpeed) {
+      fields.remove('has_speed');
+      if (!position.hasSpeed) fields.remove('speed');
+    }
     return {
       ...fields,
       if (receivedElapsedMicroseconds != null)

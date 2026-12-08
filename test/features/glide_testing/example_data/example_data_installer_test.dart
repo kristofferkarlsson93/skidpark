@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -8,6 +9,7 @@ import 'package:skidpark/common/database/database.dart';
 import 'package:skidpark/common/database/repository/glide_test_repository.dart';
 import 'package:skidpark/common/database/repository/ski_repository.dart';
 import 'package:skidpark/common/database/repository/test_run_repository.dart';
+import 'package:skidpark/features/glide_testing/compare/compare_runs_view_model.dart';
 import 'package:skidpark/features/glide_testing/compare/services/run_data_processor.dart';
 import 'package:skidpark/features/glide_testing/example_data/example_data_installer.dart';
 import 'package:skidpark/features/glide_testing/import/glide_test_import_service.dart';
@@ -84,6 +86,83 @@ void main() {
         isTrue,
       );
       expect(await SkiRepository(database).getActiveSkis(), isEmpty);
+    },
+  );
+
+  test(
+    'upgrading the example preserves all ski stops with fusion on and off',
+    () async {
+      final legacyExample = jsonDecode(exampleSource) as Map<String, dynamic>;
+      for (final run in legacyExample['runs']) {
+        for (final fix in run['gpsData']) {
+          fix.remove('has_speed');
+        }
+      }
+      await GlideTestImportService(database)
+          .importJson(jsonEncode(legacyExample), asExample: true);
+      await database
+          .into(database.appSetting)
+          .insert(
+            AppSettingCompanion.insert(
+              key: 'example_data_v3_installed',
+              value: 'true',
+            ),
+          );
+      await installer.ensureInstalled();
+      final glideTest = await database
+          .select(database.storedGlideTest)
+          .getSingle();
+      final comparison = CompareRunsViewModel(
+        testRunRepository: TestRunRepository(database),
+        glideTestRepository: GlideTestRepository(database),
+        glideTestId: glideTest.id,
+      );
+      addTearDown(comparison.dispose);
+
+      Future<void> waitFor(bool Function() ready) async {
+        final changed = Completer<void>();
+        void listener() {
+          if (ready() && !changed.isCompleted) changed.complete();
+        }
+
+        comparison.addListener(listener);
+        try {
+          listener();
+          await changed.future.timeout(const Duration(seconds: 5));
+        } finally {
+          comparison.removeListener(listener);
+        }
+      }
+
+      await waitFor(
+        () => comparison.testRuns.length == 4 && comparison.glideTest != null,
+      );
+      comparison.toggleAverageView(true);
+      for (final fusion in [false, true]) {
+        if (fusion) {
+          comparison.setUseSensorFusion(true);
+          await waitFor(() => comparison.useSensorFusion);
+        }
+        expect(comparison.currentDisplayRuns, hasLength(2));
+        for (final ski in comparison.currentDisplayRuns) {
+          expect(
+            ski.positionData.last.speed,
+            0,
+            reason: '${ski.skiName}, fusion=$fusion',
+          );
+          final runs = comparison.testRuns.where(
+            (run) => run.skiId == ski.skiId,
+          );
+          expect(runs.map((run) => run.positionData.last.speed), [0, 0]);
+          expect(
+            ski.positionData.last.distanceTraveled,
+            closeTo(
+              (runs.first.traveledDistance + runs.last.traveledDistance) / 2,
+              0.000001,
+            ),
+          );
+        }
+      }
     },
   );
 

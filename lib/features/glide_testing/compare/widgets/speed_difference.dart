@@ -111,8 +111,17 @@ class _ReferenceSelector extends StatelessWidget {
               for (final group in groups)
                 DropdownMenuItem(
                   value: group.display.id,
-                  child: Text(
-                    comparisonGroupLabel(group, viewModel.useAverageView),
+                  child: Row(
+                    children: [
+                      Icon(Icons.circle, size: 9, color: group.display.runColor),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          comparisonGroupLabel(group, viewModel.useAverageView),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
             ],
@@ -230,6 +239,20 @@ class SpeedDifferenceChart extends StatelessWidget {
                       )
                     : LineChart(
                         LineChartData(
+                          lineTouchData: LineTouchData(
+                            touchTooltipData: LineTouchTooltipData(
+                              fitInsideVertically: true,
+                              fitInsideHorizontally: true,
+                              getTooltipColor: (touchedSpot) => theme.cardColor,
+                              getTooltipItems: (touchedSpots) =>
+                                  touchedSpots.map((spot) {
+                                    return LineTooltipItem(
+                                      '${spot.y.toStringAsFixed(2)} km/h',
+                                      TextStyle(color: spot.bar.color),
+                                    );
+                                  }).toList(),
+                            ),
+                          ),
                           minX: 0,
                           maxX: chartEndMeters,
                           minY: -verticalLimitKmh,

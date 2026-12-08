@@ -12,10 +12,11 @@ class ExampleDataInstaller {
            loadAsset ??
            (() => rootBundle.loadString('assets/example_data/glide_test.json'));
 
-  static const settingKey = 'example_data_v3_installed';
+  static const settingKey = 'example_data_v4_installed';
   static const _previousSettingKeys = [
     'example_data_v1_installed',
     'example_data_v2_installed',
+    'example_data_v3_installed',
   ];
 
   final AppDatabase _database;

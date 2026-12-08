@@ -48,6 +48,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.0,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -62,6 +63,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.12080859070722572,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -76,6 +78,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.4442955067522539,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -90,6 +93,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.917457106517648,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -104,6 +108,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.494092425342235,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -118,6 +123,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 2.134312309945079,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -132,6 +138,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 2.8040647837189083,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -146,6 +153,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 3.474676642892983,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -160,6 +168,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 4.122411283565433,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -174,6 +183,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 4.72804275960503,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -188,6 +198,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.276446071422404,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -202,6 +213,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.756203685610736,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -216,6 +228,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.159228285455881,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -230,6 +243,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.48040175231594,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -244,6 +258,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.7172303778702975,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -258,6 +273,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.869516307238092,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -272,6 +288,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.939045212966152,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -286,6 +303,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.929290199886387,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -300,6 +318,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.845131940842579,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -314,6 +333,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.692595043286719,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -328,6 +348,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.478600646744703,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -342,6 +363,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.210735251151507,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -356,6 +378,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.897035776055853,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -370,6 +393,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.545790850694267,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -384,6 +408,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.165358334934609,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -398,6 +423,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 4.763999071089095,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -412,6 +438,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 4.349726866596672,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -426,6 +453,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 3.9301747075749582,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -440,6 +468,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 3.5124772032415406,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -454,6 +483,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 3.1031692612047856,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -468,6 +498,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 2.708100993624063,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -482,6 +513,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 2.332368854239438,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -496,6 +528,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.9802630062708,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -510,6 +543,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.6552309211864638,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -524,6 +558,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.3598572083411995,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -538,6 +573,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.0958596754837242,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -552,6 +588,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.8641016201336373,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -566,6 +603,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.6646203518278172,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -580,6 +618,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.49667194523625785,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -594,6 +633,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.35879222414735723,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -608,6 +648,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.24887397632266417,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -622,6 +663,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.16426039922106653,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -636,6 +678,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.10185477659243444,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -650,6 +693,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.05824638594071217,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -664,6 +708,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.029852636856463218,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -678,6 +723,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.013077440218862714,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -692,6 +738,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.004485808267141755,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -706,6 +753,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.0009946855414826017,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -720,6 +768,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 8.00106933634654e-05,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -734,6 +783,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 9.165354293633522e-09,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -748,6 +798,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.0,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         }
@@ -772,6 +823,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.0,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -786,6 +838,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.11080934059304576,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -800,6 +853,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.40886412358474844,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -814,6 +868,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.8471924724599482,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -828,6 +883,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.384610684585241,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -842,6 +898,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.985322404205916,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -856,6 +913,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 2.6185305055485717,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -870,6 +928,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 3.2580616860294045,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -884,6 +943,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 3.882003769568173,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -898,6 +958,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 4.472355720007838,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -912,6 +973,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.014690364639888,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -926,6 +988,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.497829827835317,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -940,6 +1003,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.9135336747812985,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -954,6 +1018,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.25619976532354,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -968,6 +1033,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.522577817914286,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -982,6 +1048,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.711495683666011,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -996,6 +1063,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.823598330510818,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1010,6 +1078,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.861099537465448,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1024,6 +1093,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.8275462990020195,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1038,6 +1108,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.727595939524438,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1052,6 +1123,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.566805937950441,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1066,6 +1138,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.3514364623993655,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1080,6 +1153,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.088265614985577,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1094,6 +1168,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.7844173867175455,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1108,6 +1183,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.447202322502644,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1122,6 +1198,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.083970896257602,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1136,6 +1213,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 4.7019795961246045,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1150,6 +1228,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 4.30826971979312,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1164,6 +1243,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 3.909558879927372,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1178,6 +1258,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 3.512145219699493,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1192,6 +1273,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 3.12182433842835,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1206,6 +1288,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 2.7438189273240483,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1220,6 +1303,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 2.3827211153381267,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1234,6 +1318,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 2.0424475251193934,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1248,6 +1333,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.7262070390754714,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1262,6 +1348,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.436481275540006,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1276,6 +1363,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.1750177750455393,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1290,6 +1378,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.9428358967020765,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1304,6 +1393,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.7402454246813206,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1318,6 +1408,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.5668778848065781,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1332,6 +1423,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.42173057124834784,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1346,6 +1438,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.3032232833255816,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1360,6 +1453,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.20926777241262365,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1374,6 +1468,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.1373498989518192,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1388,6 +1483,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.08462449957180566,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1402,6 +1498,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.048022964311477026,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1416,6 +1513,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.024373523949621792,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1430,6 +1528,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.010534247440239508,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1444,6 +1543,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.0035387494535316995,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1458,6 +1558,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.0007546080225680674,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1472,6 +1573,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.4492295629098715e-05,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1486,6 +1588,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 3.942239046277545e-10,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1500,6 +1603,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.0,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         }
@@ -1524,6 +1628,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.0,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1538,6 +1643,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.10066360514500729,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1552,6 +1658,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.3711092337387996,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1566,6 +1673,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.768273523129574,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1580,6 +1688,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.2544572128666414,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1594,6 +1703,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.7969496105887088,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1608,6 +1718,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 2.3676650988965053,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1622,6 +1733,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 2.9427916832097623,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1636,6 +1748,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 3.50245158060853,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1650,6 +1763,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 4.030373849658856,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1664,6 +1778,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 4.513579061222799,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1678,6 +1793,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 4.942076010252794,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1692,6 +1808,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.308570468570371,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1706,6 +1823,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.608185978629212,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1720,6 +1838,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.838196688262556,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1734,6 +1853,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.997772226414976,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1748,6 +1868,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.0877346198584394,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1762,6 +1883,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.110327250892818,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1776,6 +1898,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.068995856030626,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1790,6 +1913,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.968181565666228,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1804,6 +1928,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.813125984729265,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1818,6 +1943,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.609688314322564,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1832,6 +1958,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.36417451434427,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1846,6 +1973,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.083178507094435,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1860,6 +1988,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 4.77343542186584,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1874,6 +2003,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 4.441686880519301,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1888,6 +2018,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 4.094558324043172,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1902,6 +2033,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 3.7384483800973345,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1916,6 +2048,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 3.379430271541435,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1930,6 +2063,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 3.0231652659475188,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1944,6 +2078,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 2.6748281660970017,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1958,6 +2093,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 2.3390448414619813,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1972,6 +2108,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 2.0198418006709042,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -1986,6 +2123,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.720607804958581,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2000,6 +2138,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.4440675226005402,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2014,6 +2153,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.1922672243317392,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2028,6 +2168,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.9665725197496186,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2042,6 +2183,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.7676781347015037,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2056,6 +2198,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.5956297296563545,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2070,6 +2213,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.4498577590608639,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2084,6 +2228,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.3292233716799016,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2098,6 +2243,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.23207635192130727,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2112,6 +2258,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.15632510214503037,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2126,6 +2273,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.09951866595661767,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2140,6 +2288,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.058940792485048486,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2154,6 +2303,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.03171604164491742,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2168,6 +2318,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.014927930382964453,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2182,6 +2333,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.005749119908952823,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2196,6 +2348,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.0015836439108943428,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2210,6 +2363,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.00022117775462225176,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2224,6 +2378,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 3.3486677116623824e-06,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2238,6 +2393,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.0,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         }
@@ -2262,6 +2418,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.0,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2276,6 +2433,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.0926298593908797,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2290,6 +2448,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.3425780270224093,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2304,6 +2463,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.7115570039040345,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2318,6 +2478,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.165859546473874,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2332,6 +2493,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.676050847753158,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2346,6 +2508,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 2.216670186385208,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2360,6 +2523,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 2.7659420435589595,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2374,6 +2538,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 3.3054966878170173,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2388,6 +2553,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 3.8201002277482585,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2402,6 +2568,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 4.297394132564968,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2416,6 +2583,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 4.727644220564521,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2430,6 +2598,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.1034991154756,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2444,6 +2613,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.419758170688956,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2458,6 +2628,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.673148861372704,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2472,6 +2643,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.862113644472154,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2486,6 +2658,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.986606286594218,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2500,6 +2673,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.047897659776279,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2514,6 +2688,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 6.0483910051397105,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2528,6 +2703,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.991446664427807,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2542,6 +2718,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.8812162794283855,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2556,6 +2733,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.722486459280819,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2570,6 +2748,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.520531915667665,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2584,6 +2763,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.280978065890834,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2598,6 +2778,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 5.009673103832273,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2612,6 +2793,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 4.712569538799215,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2626,6 +2808,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 4.395615202253929,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2640,6 +2823,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 4.064653722428083,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2654,6 +2838,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 3.725334466821549,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2668,6 +2853,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 3.3830319525858337,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2682,6 +2868,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 3.042774724792001,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2696,6 +2883,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 2.7091837025831516,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2710,6 +2898,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 2.386419993211437,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2724,6 +2913,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 2.078142173959615,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2738,6 +2928,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.7874730419471436,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2752,6 +2943,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.5169758318208222,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2766,6 +2958,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.2686399013299585,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2780,6 +2973,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 1.0438758847860898,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2794,6 +2988,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.8435203144072306,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2808,6 +3003,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.6678497095466767,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2822,6 +3018,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.5166041338063312,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2836,6 +3033,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.38902022003458325,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2850,6 +3048,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.28387366320871976,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2864,6 +3063,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.19953118120188063,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2878,6 +3078,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.13401194343455172,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2892,6 +3093,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.0850584674105985,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2906,6 +3108,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.05021698313783973,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2920,6 +3123,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.026927265433160347,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2934,6 +3138,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.012621934112164689,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2948,6 +3153,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.00483522206336912,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2962,6 +3168,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.0013212112069352082,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2976,6 +3183,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.00018153633794191717,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -2990,6 +3198,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 2.5568541981235174e-06,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         },
@@ -3004,6 +3213,7 @@
           "heading": 180.0,
           "heading_accuracy": 3.0,
           "speed": 0.0,
+          "has_speed": true,
           "speed_accuracy": 0.25,
           "is_mocked": true
         }

@@ -194,14 +194,31 @@ Statusmarkeringar:
   80 % av åken med minst 10 m användbar räckvidd. Fartgränsen är från början
   20 km/h och kan ändras direkt på kortet. ”Minst” vid en tid betyder att
   en del av åket saknar fartvärden.
-- **Sensorfusion vid åkets slut:** Vid uppspelning slutar den beräknade kurvan
-  vid sista användbara GPS-fart. Två eller fler giltiga fartvärden i följd på
+- **Sensorfusion vid åkets slut:** När fart saknas på slutet används normalt sista
+  användbara GPS-fart. Ett stopp kan skattas vid första fartlösa positionen om
+  fyra giltiga fartprov i följd sjunker eller ligger still, sammanlagt minst
+  1 m/s ned till högst 1,5 m/s. Minst fyra efterföljande fartlösa positioner
+  ska täcka minst tre sekunder. Både sista fartprovet och dessa positioner ska
+  ligga inom 1,5 m från den första fartlösa positionen. Positionsnoggrannheten
+  måste vara högst 10 m och tidsavståndet mellan proven högst två sekunder.
+  Om de sista positionerna fortsätter bort från inbromsningens början
+  utan att avståndet minskar och når minst 0,5 m längre bort, lämnas slutfarten öppen.
+  Skattningen används även i Översikt med enbart GPS. Rådata och
+  analysmåttens krav på uppmätt fart bevaras. Två eller fler giltiga fartvärden i följd på
   högst 0,15 m/s i slutet använder GPS-farten från det första av dem.
   Proven måste ha skilda tidsstämplar med högst två sekunders mellanrum.
   Efter bekräftat stopp slutar kurvan vid första luckan i fartmätningen. Därmed
   tillför handrörelser ingen fart i det avsnittet. En tillfällig inbromsning
-  tidigare i åket påverkar inte slutvillkoret. I äldre exporter utan
-  giltighetsflagga räknas en nolla som okänd fart.
+  tidigare i åket påverkar inte slutvillkoret. Om accelerometerprov saknas
+  mellan två GPS-positioner återgår fusionen till den nya giltiga GPS-farten.
+  I äldre exporter utan uppgift om fartens tillgänglighet används en lagrad
+  nollfart om GPS-provet även anger en positiv, ändlig fartnoggrannhet.
+  Annars är nollvärdet tvetydigt. En uttrycklig uppgift om att fart saknas
+  gäller även när ett numeriskt värde finns i filen.
+- **Medelkurvan i Översikt:** Medeldistansen räknas för åk med en kurva.
+  Åk som sparats i fart bidrar bara fram till sin sista punkt. Ett åk som
+  slutat i vila kan bidra med noll därefter. När alla uppmätta åk slutat i
+  vila slutar medelkurvan på noll vid medeldistansen.
 - **Medelvärde per skida:** Använd det befintliga urvalet. Visa en rad per
   skidpar med antal bidragande åk och möjlighet att granska de ingående
   värdena. Åkprofil beräknar varje mått per åk och

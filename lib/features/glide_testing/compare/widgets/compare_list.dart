@@ -90,19 +90,25 @@ class CompareList extends StatelessWidget {
                     children: [
                       RunMetrics(
                         label: 'Med.',
-                        value: run.averageSpeedKmh.toStringAsFixed(1),
+                        value: run.positionData.isEmpty
+                            ? '–'
+                            : run.averageSpeedKmh.toStringAsFixed(1),
                         size: RunMetricsSize.large,
                         unit: 'km/h',
                       ),
                       RunMetrics(
                         label: 'Max.',
                         size: RunMetricsSize.large,
-                        value: run.maxSpeedKmh.toStringAsFixed(1),
+                        value: run.positionData.isEmpty
+                            ? '–'
+                            : run.maxSpeedKmh.toStringAsFixed(1),
                         unit: 'km/h',
                       ),
                       RunMetrics(
                         label: 'Dist.',
-                        value: runDistance.toStringAsFixed(0),
+                        value: run.positionData.isEmpty
+                            ? '–'
+                            : runDistance.toStringAsFixed(0),
                         unit: distanceUnit,
                       ),
                       RunMetrics(

@@ -194,7 +194,12 @@ class CompareGraph extends StatelessWidget {
       );
     }
 
-    final graphMaxY = _calculateExtendedMaxY(max(maxY, threshold ?? 0));
+    final highestPlottedSpeed = originalRuns
+        .expand((run) => run.positionData)
+        .fold(0.0, (highest, point) => max(highest, point.speed * 3.6));
+    final graphMaxY = _calculateExtendedMaxY(
+      max(highestPlottedSpeed, max(maxY, threshold ?? 0)),
+    );
     return LineChartData(
       lineTouchData: getLineTouchData(theme),
       rangeAnnotations: RangeAnnotations(
@@ -292,7 +297,7 @@ class CompareGraph extends StatelessWidget {
         getTooltipItems: (touchedSpots) {
           return touchedSpots.map((spot) {
             return LineTooltipItem(
-              '${spot.y.toStringAsFixed(1)} km/h',
+              '${spot.y.toStringAsFixed(2)} km/h',
               TextStyle(color: spot.bar.color),
             );
           }).toList();

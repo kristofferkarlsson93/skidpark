@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:skidpark/features/glide_testing/compare/services/average_per_ski_calculator.dart';
 import 'package:skidpark/features/glide_testing/compare/services/profile_ranking.dart';
 import 'package:skidpark/features/glide_testing/compare/models/calculated_position.dart';
 import 'package:skidpark/features/glide_testing/compare/services/run_comparison.dart';
@@ -10,6 +11,69 @@ void main() {
   CalculatedPosition point(int second, double speed, double distance) =>
       CalculatedPosition(speed, start.add(Duration(seconds: second)), distance);
   const windows = ComparisonWindows((start: 0, end: 10), (start: 0, end: 10));
+
+  test('overview averages skip missing speed and preserve the mean finish distance', () {
+    EnrichedTestRun moving(int number, double distance) {
+      final points = [point(0, 3, 0), point(1, 3, distance)];
+      return EnrichedTestRun(
+        number,
+        start,
+        1,
+        1,
+        1,
+        distance,
+        10.8,
+        10.8,
+        'Ski',
+        points,
+        number,
+      );
+    }
+
+    final empty = EnrichedTestRun(1, start, 1, 1, 1, 0, 0, 0, 'Ski', [], 1);
+    expect(
+      AveragePerSkiCalculator.calculateAveragedRuns([empty])
+          .single
+          .positionData,
+      isEmpty,
+    );
+    final mean = AveragePerSkiCalculator.calculateAveragedRuns([
+      empty,
+      moving(2, 1),
+      moving(3, 8),
+    ]).single;
+    expect(
+      mean.positionData.map((point) => point.speed),
+      everyElement(closeTo(3, 0.00001)),
+    );
+    expect(mean.traveledDistance, 4.5);
+    expect(mean.positionData.map((point) => point.distanceTraveled), [
+      0,
+      2,
+      4,
+      4.5,
+    ]);
+  });
+
+  test('a shared finish between grid points preserves moving and stopped ski endpoints', () {
+    EnrichedTestRun run(int id, double endSpeed) {
+      final points = [point(0, 3, 0), point(1, 2, 2), point(2, endSpeed, 3)];
+      return EnrichedTestRun(id, start, 1, 1, 2, 3, 0, 0, 'Ski', points, id);
+    }
+
+    final moving = run(1, 0.4);
+    final stopped = run(2, 0);
+    for (final (runs, speed) in [
+      ([moving], 0.4),
+      ([moving, stopped], 0.2),
+      ([stopped], 0.0),
+    ]) {
+      final average = AveragePerSkiCalculator.calculateAveragedRuns(runs)
+          .single;
+      expect(average.traveledDistance, 3);
+      expect(average.positionData.last.speed, speed);
+    }
+  });
 
   test(
     'profile ranks displayed ties by run number and missing measurements last',
@@ -173,7 +237,7 @@ void main() {
   );
 
   test(
-    'legacy zero stays unknown through serialization; flagged zero is valid',
+    'legacy zero with reported speed uncertainty survives a round trip',
     () {
       final json = <String, dynamic>{
         'latitude': 0.0,
@@ -181,6 +245,18 @@ void main() {
         'speed': 0.0,
         'timestamp': 0,
       };
+      final recordedStop = {...json, 'speed_accuracy': 0.072};
+      for (final (fields, expected) in [
+        (recordedStop, true),
+        ({...recordedStop, 'has_speed': false}, false),
+        ({...recordedStop, 'has_speed_accuracy': false}, false),
+        ({...recordedStop}..remove('speed'), false),
+        ({...json, 'speed_accuracy': 0.0}, false),
+      ]) {
+        final recorded = RawGpsEvent.fromJson(fields);
+        expect(recorded.usableSpeed, expected);
+        expect(RawGpsEvent.fromJson(recorded.toJson()).usableSpeed, expected);
+      }
       final legacy = RawGpsEvent.fromJson(json);
       expect(legacy.usableSpeed, isFalse);
       expect(legacy.toJson().containsKey('has_speed'), isFalse);

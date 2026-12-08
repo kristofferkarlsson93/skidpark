@@ -35,6 +35,7 @@
 
 ## Reliability and data integrity
 
+- [ ] Show an internal missing GPS speed as a gap in GPS-only Översikt. A numeric zero with unavailable speed currently produces a false dip and can shorten the integrated distance. Keep the two comparison views aligned when defining distance across the gap.
 - [ ] If Släppunkt returns, refresh release-point analysis when sensor fusion changes, including averages per ski; the overview currently updates while release-point results can remain stale (`CompareRunsViewModel`).
 - [ ] If Släppunkt returns, keep the release-point slider within its valid range when filtering out longer runs; invalidate or recompute results when the selected point becomes unusable (`ReleasePointControls`).
 - [ ] Handle GPS stream failures explicitly: stop presenting a growing recording timer as healthy after the subscription ends, clear stale speed, preserve collected data, and support controlled recovery (`DataRecorder`). Prioritize this and stale analysis before wider field testing.

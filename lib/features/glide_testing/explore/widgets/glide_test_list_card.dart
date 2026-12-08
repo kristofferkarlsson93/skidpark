@@ -8,10 +8,12 @@ class GlideTestListCard extends StatelessWidget {
     super.key,
     required this.summary,
     required this.onTestCardClicked,
+    this.onLongPress,
   });
 
   final GlideTestSummary summary;
   final VoidCallback onTestCardClicked;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +22,7 @@ class GlideTestListCard extends StatelessWidget {
     return Card(
       child: InkWell(
         onTap: onTestCardClicked,
+        onLongPress: onLongPress,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(

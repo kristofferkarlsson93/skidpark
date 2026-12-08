@@ -88,10 +88,7 @@ class _GlideTestingHomeScreenState extends State<GlideTestingHomeScreen> {
       return ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
-          GlideTestingIntroCard(
-            onCreateTest: _createTest,
-            onLongPressGuide: kDebugMode ? _openDevImport : null,
-          ),
+          GlideTestingIntroCard(onCreateTest: _createTest),
           if (exampleTests.isNotEmpty) ...[
             const SizedBox(height: 24),
             Text(
@@ -101,6 +98,7 @@ class _GlideTestingHomeScreenState extends State<GlideTestingHomeScreen> {
             const SizedBox(height: 12),
             MyGlideTestsList(
               glideTests: exampleTests,
+              onExampleLongPress: kDebugMode ? _openDevImport : null,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               padding: EdgeInsets.zero,
@@ -136,6 +134,7 @@ class _GlideTestingHomeScreenState extends State<GlideTestingHomeScreen> {
           ),
           MyGlideTestsList(
             glideTests: exampleTests,
+            onExampleLongPress: kDebugMode ? _openDevImport : null,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
@@ -180,6 +179,8 @@ class _GlideTestingHomeScreenState extends State<GlideTestingHomeScreen> {
   }
 
   void _openDevImport() {
+    if (!kDebugMode) return;
+
     showDialog<void>(
       context: context,
       builder: (context) => const DevImportDialog(),

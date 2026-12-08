@@ -8,12 +8,14 @@ class MyGlideTestsList extends StatelessWidget {
   const MyGlideTestsList({
     super.key,
     required this.glideTests,
+    this.onExampleLongPress,
     this.shrinkWrap = false,
     this.physics,
     this.padding = const EdgeInsets.fromLTRB(16, 0, 16, 24),
   });
 
   final List<GlideTestSummary> glideTests;
+  final VoidCallback? onExampleLongPress;
   final bool shrinkWrap;
   final ScrollPhysics? physics;
   final EdgeInsetsGeometry padding;
@@ -30,6 +32,7 @@ class MyGlideTestsList extends StatelessWidget {
         final summary = glideTests[index];
         return GlideTestListCard(
           summary: summary,
+          onLongPress: summary.test.isExample ? onExampleLongPress : null,
           onTestCardClicked: () => _openTest(context, summary),
         );
       },
