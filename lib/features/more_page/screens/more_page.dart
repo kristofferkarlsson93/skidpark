@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../common/feedback/feedback_service.dart';
 import '../../../common/feedback/feedback_fallback_dialog.dart';
@@ -18,6 +19,29 @@ class _MorePageState extends State<MorePage> {
   bool _isComposingFeedback = false;
 
   static const _developerEmail = FeedbackService.emailAddress;
+  static final _privacyPolicyUrl = Uri.https(
+    'kristofferkarlsson93.github.io',
+    '/glidlabbet-webb/privacy.html',
+  );
+
+  Future<void> _openPrivacyPolicy(BuildContext context) async {
+    try {
+      if (await launchUrl(
+        _privacyPolicyUrl,
+        mode: LaunchMode.externalApplication,
+      )) {
+        return;
+      }
+    } on PlatformException {
+      // Show the same message if the system could not launch the browser.
+    }
+
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Kunde inte öppna integritetspolicyn.')),
+      );
+    }
+  }
 
   Future<void> _sendEmail(BuildContext context) async {
     if (_isComposingFeedback) return;
@@ -166,6 +190,22 @@ class _MorePageState extends State<MorePage> {
                           'Öppna testets meny ⋮ och välj ”Skicka test till Glidlabbet”. '
                           'Du kan granska mejlet och bilagan innan du skickar.',
                         ),
+                      ),
+                      const SizedBox(height: 8),
+                      ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        leading: const Icon(Icons.privacy_tip_outlined),
+                        title: const Text('Integritetspolicy'),
+                        trailing: const Icon(
+                          Icons.open_in_new_rounded,
+                          size: 18,
+                        ),
+                        onTap: () => _openPrivacyPolicy(context),
                       ),
                       const SizedBox(height: 12),
                       OutlinedButton.icon(

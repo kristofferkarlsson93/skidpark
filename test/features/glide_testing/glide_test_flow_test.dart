@@ -52,25 +52,18 @@ void main() {
     expect(find.text('Nytt glidtest'), findsOneWidget);
     expect(find.text('Anteckningar'), findsNothing);
 
-    await tester.ensureVisible(find.text('Lägg till ny skida'));
-    await tester.tap(find.text('Lägg till ny skida'));
+    final showEntry = find.text('Lägg till ny skida');
+    await tester.ensureVisible(showEntry);
+    await tester.tap(showEntry);
     await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextField, 'Skidans namn'),
       'SP1',
     );
-    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Lägg till'));
-    await tester.drag(find.byType(ListView), const Offset(0, -160));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Lägg till'));
-    await tester.pumpAndSettle();
-
-    expect(await database.select(database.storedSki).get(), hasLength(1));
-    await tester.tap(find.widgetWithText(TextButton, 'Klar'));
-    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Skapa test'));
     await tester.pumpAndSettle();
 
+    expect(await database.select(database.storedSki).get(), hasLength(1));
     expect(find.text('Nytt åk'), findsOneWidget);
     expect(find.textContaining('volym ner'), findsNothing);
     expect(await database.select(database.storedGlideTest).get(), hasLength(1));

@@ -20,19 +20,19 @@ tags:
     id: "navigation-tests"
 - tapOn: "Skapa mitt första test"
 - assertVisible: "[\\s\\S]*1 av 1 valda"
-- tapOn: "Lägg till ny skida"
-- tapOn:
-    id: "ski-name-field"
-- inputText: "Testskida"
-- hideKeyboard
-- assertVisible: "Klar"
-- tapOn: "Lägg till"
-- assertVisible: "[\\s\\S]*2 av 2 valda"
 - scrollUntilVisible:
     element:
-      text: "Klar"
+      text: "Lägg till ny skida"
     direction: DOWN
-- tapOn: "Klar"
+- tapOn: "Lägg till ny skida"
+- inputText: "Testskida"
+- hideKeyboard
+- tapOn: "Lägg till"
+- scrollUntilVisible:
+    element:
+      text: "[\\s\\S]*2 av 2 valda"
+    direction: UP
+- assertVisible: "[\\s\\S]*2 av 2 valda"
 
 - tapOn: "Ingen"
 - assertVisible: "[\\s\\S]*0 av 2 valda"
@@ -72,18 +72,14 @@ tags:
       text: "Lägg till ny skida"
     direction: DOWN
 - tapOn: "Lägg till ny skida"
-- tapOn:
-    id: "ski-name-field"
 - inputText: "Ersättningsskida"
 - hideKeyboard
-- assertVisible: "Klar"
 - tapOn: "Lägg till"
-- assertVisible: "[\\s\\S]*2 av 3 valda"
 - scrollUntilVisible:
     element:
-      text: "Klar"
-    direction: DOWN
-- tapOn: "Klar"
+      text: "[\\s\\S]*2 av 3 valda"
+    direction: UP
+- assertVisible: "[\\s\\S]*2 av 3 valda"
 - tapOn: "Spara skidurval"
 - assertVisible: "Nytt åk"
 - assertVisible: "Livscykeltest"

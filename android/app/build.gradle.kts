@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android Gradle plugin.
@@ -6,6 +8,15 @@ plugins {
 
 val isSkidParkE2eBuild =
     providers.gradleProperty("skidpark-e2e").orNull == "true"
+val isLocalRelease =
+    providers.gradleProperty("glidlabbet-local-release").orNull == "true"
+
+val uploadKeyPropertiesFile = rootProject.file("key.properties")
+val uploadKeyProperties = Properties()
+val uploadKeyPassword = providers.environmentVariable("GLIDLABBET_UPLOAD_KEY_PASSWORD")
+if (uploadKeyPropertiesFile.isFile) {
+    uploadKeyPropertiesFile.inputStream().use { uploadKeyProperties.load(it) }
+}
 
 android {
     namespace = "com.krikar.skidpark.skidpark"
@@ -26,21 +37,36 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["appLabel"] =
-            if (isSkidParkE2eBuild) "Glidlabbet E2E" else "Glidlabbet"
+        manifestPlaceholders["appLabel"] = "Glidlabbet"
+    }
+
+    signingConfigs {
+        create("release") {
+            keyAlias = uploadKeyProperties.getProperty("keyAlias")
+            keyPassword = uploadKeyPassword.orNull
+            storeFile = uploadKeyProperties.getProperty("storeFile")?.let { rootProject.file(it) }
+            storePassword = uploadKeyPassword.orNull
+            storeType = uploadKeyProperties.getProperty("storeType", "PKCS12")
+        }
     }
 
     buildTypes {
         debug {
+            applicationIdSuffix = if (isSkidParkE2eBuild) ".e2e" else ".dev"
+            manifestPlaceholders["appLabel"] =
+                if (isSkidParkE2eBuild) "Glidlabbet E2E" else "Glidlabbet Dev"
             if (isSkidParkE2eBuild) {
-                applicationIdSuffix = ".e2e"
                 versionNameSuffix = "-e2e"
             }
         }
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            if (isLocalRelease) {
+                applicationIdSuffix = ".dev"
+                manifestPlaceholders["appLabel"] = "Glidlabbet Dev"
+                signingConfig = signingConfigs.getByName("debug")
+            } else {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 }

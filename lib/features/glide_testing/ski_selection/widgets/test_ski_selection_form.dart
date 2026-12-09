@@ -33,7 +33,7 @@ class TestSkiSelectionForm extends StatefulWidget {
 class _TestSkiSelectionFormState extends State<TestSkiSelectionForm> {
   final _searchController = TextEditingController();
   final _newSkiNameController = TextEditingController();
-  final _newSkiBrandAndModelController = TextEditingController();
+  final _newSkiEntryKey = GlobalKey();
   final _newSkiNameFocusNode = FocusNode();
   List<StoredSkiData> _skis = const [];
   Set<int> _selectedSkiIds = {};
@@ -43,13 +43,16 @@ class _TestSkiSelectionFormState extends State<TestSkiSelectionForm> {
   bool _isLoading = true;
   bool _isSaving = false;
   bool _isAddingSki = false;
-  bool _isQuickAddOpen = false;
+  bool _showNewSkiEntry = false;
+  double _keyboardInset = 0;
   bool _hasLoadedInitialSelection = false;
   bool _showSelectionError = false;
   String? _newSkiNameError;
   Object? _loadError;
 
   bool get _isEditing => widget.glideTestId != null;
+  bool get _isBusy => _isSaving || _isAddingSki;
+  bool get _hasPendingSki => _newSkiNameController.text.trim().isNotEmpty;
   bool get _hasChanges =>
       !setEquals(_selectedSkiIds, _initialSelectedIds.toSet());
 
@@ -71,7 +74,6 @@ class _TestSkiSelectionFormState extends State<TestSkiSelectionForm> {
   void dispose() {
     _searchController.dispose();
     _newSkiNameController.dispose();
-    _newSkiBrandAndModelController.dispose();
     _newSkiNameFocusNode.dispose();
     super.dispose();
   }
@@ -141,85 +143,94 @@ class _TestSkiSelectionFormState extends State<TestSkiSelectionForm> {
     });
   }
 
-  void _openQuickAdd() {
-    setState(() {
-      _isQuickAddOpen = true;
-      _newSkiNameError = null;
-    });
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    if (keyboardInset > _keyboardInset) _revealFocusedSkiEntry();
+    _keyboardInset = keyboardInset;
+  }
+
+  void _showSkiEntry() {
+    setState(() => _showNewSkiEntry = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _newSkiNameFocusNode.requestFocus();
+      if (!mounted) return;
+      _newSkiNameFocusNode.requestFocus();
+      _revealFocusedSkiEntry();
     });
   }
 
-  void _closeQuickAdd() {
-    FocusScope.of(context).unfocus();
-    setState(() {
-      _isQuickAddOpen = false;
-      _newSkiNameError = null;
-      _newSkiNameController.clear();
-      _newSkiBrandAndModelController.clear();
+  void _revealFocusedSkiEntry() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_newSkiNameFocusNode.hasFocus) return;
+      final entryContext = _newSkiEntryKey.currentContext;
+      if (entryContext != null) {
+        Scrollable.ensureVisible(
+          entryContext,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        );
+      }
     });
   }
 
   Future<void> _addSki() async {
-    final name = _newSkiNameController.text.trim();
-    if (name.isEmpty) {
-      setState(() => _newSkiNameError = 'Fyll i ett namn på skidan');
-      _newSkiNameFocusNode.requestFocus();
-      return;
-    }
-
-    setState(() {
-      _isAddingSki = true;
-      _newSkiNameError = null;
-    });
-
+    if (_isBusy || !_hasPendingSki) return;
+    setState(() => _isAddingSki = true);
     try {
-      final skiRepository = context.read<SkiRepository>();
-      final skiId = await skiRepository.save(
-        SkiCandidate(
-          name: name,
-          brandAndModel: _emptyAsNull(
-            _newSkiBrandAndModelController.text.trim(),
-          ),
-        ),
-      );
-      final skis = await skiRepository.getActiveSkis();
-      if (!mounted) return;
-
-      setState(() {
-        _skis = skis;
-        _selectedSkiIds.add(skiId);
-        _showSelectionError = false;
-        _isAddingSki = false;
-        _newSkiNameController.clear();
-        _newSkiBrandAndModelController.clear();
-      });
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _newSkiNameFocusNode.requestFocus();
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _isAddingSki = false;
-        _newSkiNameError = 'Kunde inte lägga till skidan. Försök igen.';
-      });
+      await _savePendingSki();
+    } finally {
+      if (mounted) setState(() => _isAddingSki = false);
+      _revealFocusedSkiEntry();
     }
   }
 
-  String? _emptyAsNull(String value) => value.isEmpty ? null : value;
+  Future<bool> _savePendingSki() async {
+    final enteredName = _newSkiNameController.text;
+    try {
+      final ski = await context.read<SkiRepository>().saveAndReturn(
+        SkiCandidate(name: enteredName.trim()),
+      );
+      if (!mounted) return false;
+
+      setState(() {
+        _skis = [..._skis, ski];
+        _selectedSkiIds.add(ski.id);
+        _showSelectionError = false;
+        _newSkiNameError = null;
+        _searchQuery = '';
+        _searchController.clear();
+        if (_newSkiNameController.text == enteredName) {
+          _newSkiNameController.clear();
+        }
+      });
+      return true;
+    } catch (_) {
+      if (!mounted) return false;
+      setState(() {
+        _newSkiNameError = 'Kunde inte lägga till skidan. Försök igen.';
+      });
+      return false;
+    }
+  }
 
   Future<void> _submitForm() async {
-    if (_isQuickAddOpen) return;
-    setState(() => _showSelectionError = _selectedSkiIds.isEmpty);
+    if (_isBusy) return;
+    final hasPendingSki = _hasPendingSki;
+    final needsSki = _selectedSkiIds.isEmpty && !hasPendingSki;
+    setState(() => _showSelectionError = needsSki);
     final isValid = widget.validate?.call() ?? true;
-    if (_selectedSkiIds.isEmpty || !isValid) return;
+    if (needsSki || !isValid) return;
     FocusScope.of(context).unfocus();
     setState(() {
       _isSaving = true;
       _saveError = null;
     });
     try {
+      if (hasPendingSki && !await _savePendingSki()) {
+        if (mounted) _newSkiNameFocusNode.requestFocus();
+        return;
+      }
+      if (!mounted) return;
       await widget.onSave(_orderedSelectedIds);
     } catch (_) {
       if (mounted) {
@@ -234,7 +245,7 @@ class _TestSkiSelectionFormState extends State<TestSkiSelectionForm> {
   }
 
   Future<void> _confirmDiscard() async {
-    if (_isSaving) return;
+    if (_isBusy) return;
     final discard = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -258,13 +269,13 @@ class _TestSkiSelectionFormState extends State<TestSkiSelectionForm> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: !_isSaving && !(_isEditing && _hasChanges),
+      canPop: !_isBusy && !(_isEditing && (_hasChanges || _hasPendingSki)),
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !_isSaving) _confirmDiscard();
+        if (!didPop && !_isBusy) _confirmDiscard();
       },
       child: Scaffold(
         appBar: AppBar(title: Text(widget.title)),
-        body: AbsorbPointer(absorbing: _isSaving, child: _buildBody(context)),
+        body: AbsorbPointer(absorbing: _isBusy, child: _buildBody(context)),
         bottomNavigationBar: _isLoading || _loadError != null
             ? null
             : Padding(
@@ -290,31 +301,19 @@ class _TestSkiSelectionFormState extends State<TestSkiSelectionForm> {
                         ),
                       Row(
                         children: [
-                          if (_isQuickAddOpen || _isEditing) ...[
+                          if (_isEditing) ...[
                             TextButton(
-                              onPressed: _isSaving || _isAddingSki
+                              onPressed: _isBusy
                                   ? null
-                                  : _isQuickAddOpen
-                                  ? _closeQuickAdd
                                   : () => Navigator.pop(context),
-                              child: Text(_isQuickAddOpen ? 'Klar' : 'Avbryt'),
+                              child: const Text('Avbryt'),
                             ),
                             const SizedBox(width: 12),
                           ],
                           Expanded(
                             child: FilledButton(
-                              onPressed: _isSaving || _isAddingSki
-                                  ? null
-                                  : _isQuickAddOpen
-                                  ? _addSki
-                                  : _submitForm,
-                              child: Text(
-                                _isSaving || _isAddingSki
-                                    ? 'Sparar…'
-                                    : _isQuickAddOpen
-                                    ? 'Lägg till'
-                                    : widget.submitLabel,
-                              ),
+                              onPressed: _isBusy ? null : _submitForm,
+                              child: Text(widget.submitLabel),
                             ),
                           ),
                         ],
@@ -351,136 +350,170 @@ class _TestSkiSelectionFormState extends State<TestSkiSelectionForm> {
     }
 
     final theme = Theme.of(context);
-    return ListView(
+    return SingleChildScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      children: [
-        if (widget.header != null) ...[
-          widget.header!,
-          const SizedBox(height: 24),
-        ],
-        if (_isEditing) ...[
-          const Text(
-            'Välj vilka skidor som föreslås för nya åk. Tidigare åk finns kvar.',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.header != null) ...[
+            widget.header!,
+            const SizedBox(height: 24),
+          ],
+          if (_isEditing) ...[
+            const Text(
+              'Välj vilka skidor som föreslås för nya åk. Tidigare åk finns kvar.',
+            ),
+            const SizedBox(height: 20),
+          ],
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (!_isEditing)
+                      Text(
+                        'Skidor i testet',
+                        style: theme.textTheme.titleMedium,
+                      ),
+                    Text(
+                      '${_selectedSkiIds.length} av ${_skis.length} valda',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 20),
-        ],
-        Row(
-          children: [
-            Expanded(
+          if (_showSelectionError) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Välj minst en skida till testet.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _SelectionAction(
+                label: 'Alla',
+                selected:
+                    _skis.isNotEmpty && _selectedSkiIds.length == _skis.length,
+                onPressed: () => setState(() {
+                  _selectedSkiIds = _skis.map((ski) => ski.id).toSet();
+                  _showSelectionError = false;
+                }),
+              ),
+              _SelectionAction(
+                label: 'Ingen',
+                selected: _selectedSkiIds.isEmpty,
+                onPressed: () => setState(() => _selectedSkiIds.clear()),
+              ),
+              if (!_isEditing)
+                _SelectionAction(
+                  label: 'Senaste testet',
+                  icon: Icons.history,
+                  onPressed: _selectLatestTest,
+                ),
+            ],
+          ),
+          if (_skis.length > 4) ...[
+            const SizedBox(height: 16),
+            TextField(
+              controller: _searchController,
+              onChanged: (value) => setState(() => _searchQuery = value),
+              decoration: const InputDecoration(
+                hintText: 'Sök bland skidor',
+                prefixIcon: Icon(Icons.search),
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          if (_skis.isEmpty)
+            const _EmptySkiPark()
+          else
+            Card(
+              clipBehavior: Clip.antiAlias,
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (!_isEditing)
-                    Text('Skidor i testet', style: theme.textTheme.titleMedium),
-                  Text(
-                    '${_selectedSkiIds.length} av ${_skis.length} valda',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                  for (final (index, ski) in _visibleSkis.indexed) ...[
+                    CheckboxListTile(
+                      value: _selectedSkiIds.contains(ski.id),
+                      onChanged: (selected) => setState(() {
+                        if (selected ?? false) {
+                          _selectedSkiIds.add(ski.id);
+                          _showSelectionError = false;
+                        } else {
+                          _selectedSkiIds.remove(ski.id);
+                        }
+                      }),
+                      title: Text(ski.name),
+                      subtitle: ski.brandAndModel == null
+                          ? null
+                          : Text(ski.brandAndModel!),
+                      controlAffinity: ListTileControlAffinity.leading,
+                    ),
+                    if (index < _visibleSkis.length - 1)
+                      const Divider(height: 1),
+                  ],
+                ],
+              ),
+            ),
+          const SizedBox(height: 16),
+          if (!_showNewSkiEntry)
+            AddSkiTrigger(onPressed: _showSkiEntry)
+          else
+            Column(
+              key: _newSkiEntryKey,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        identifier: 'ski-name-field',
+                        child: TextField(
+                          controller: _newSkiNameController,
+                          focusNode: _newSkiNameFocusNode,
+                          decoration: const InputDecoration(
+                            labelText: 'Skidans namn',
+                          ),
+                          textCapitalization: TextCapitalization.words,
+                          textInputAction: TextInputAction.done,
+                          onEditingComplete: _addSki,
+                          onChanged: (_) =>
+                              setState(() => _newSkiNameError = null),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    OutlinedButton(
+                      onPressed: _isBusy || !_hasPendingSki ? null : _addSki,
+                      child: const Text('Lägg till'),
+                    ),
+                  ],
+                ),
+                if (_newSkiNameError case final error?)
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      error,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.error,
+                      ),
                     ),
                   ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        if (_showSelectionError) ...[
-          const SizedBox(height: 8),
-          Text(
-            'Välj minst en skida till testet.',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.error,
-            ),
-          ),
-        ],
-        const SizedBox(height: 16),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _SelectionAction(
-              label: 'Alla',
-              selected:
-                  _skis.isNotEmpty && _selectedSkiIds.length == _skis.length,
-              onPressed: () => setState(() {
-                _selectedSkiIds = _skis.map((ski) => ski.id).toSet();
-                _showSelectionError = false;
-              }),
-            ),
-            _SelectionAction(
-              label: 'Ingen',
-              selected: _selectedSkiIds.isEmpty,
-              onPressed: () => setState(() => _selectedSkiIds.clear()),
-            ),
-            if (!_isEditing)
-              _SelectionAction(
-                label: 'Senaste testet',
-                icon: Icons.history,
-                onPressed: _selectLatestTest,
-              ),
-          ],
-        ),
-        if (_skis.length > 4) ...[
-          const SizedBox(height: 16),
-          TextField(
-            controller: _searchController,
-            onChanged: (value) => setState(() => _searchQuery = value),
-            decoration: const InputDecoration(
-              hintText: 'Sök bland skidor',
-              prefixIcon: Icon(Icons.search),
-            ),
-          ),
-        ],
-        const SizedBox(height: 16),
-        if (_skis.isEmpty)
-          const _EmptySkiPark()
-        else
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (final (index, ski) in _visibleSkis.indexed) ...[
-                  CheckboxListTile(
-                    value: _selectedSkiIds.contains(ski.id),
-                    onChanged: (selected) => setState(() {
-                      if (selected ?? false) {
-                        _selectedSkiIds.add(ski.id);
-                        _showSelectionError = false;
-                      } else {
-                        _selectedSkiIds.remove(ski.id);
-                      }
-                    }),
-                    title: Text(ski.name),
-                    subtitle: ski.brandAndModel == null
-                        ? null
-                        : Text(ski.brandAndModel!),
-                    controlAffinity: ListTileControlAffinity.leading,
-                  ),
-                  if (index < _visibleSkis.length - 1) const Divider(height: 1),
-                ],
               ],
             ),
-          ),
-        const SizedBox(height: 16),
-        QuickAddSki(
-          showActions: false,
-          cancelLabel: _isEditing ? 'Stäng' : 'Avbryt',
-          isOpen: _isQuickAddOpen,
-          isSaving: _isAddingSki,
-          nameController: _newSkiNameController,
-          brandAndModelController: _newSkiBrandAndModelController,
-          nameFocusNode: _newSkiNameFocusNode,
-          nameError: _newSkiNameError,
-          onNameChanged: () {
-            if (_newSkiNameError != null) {
-              setState(() => _newSkiNameError = null);
-            }
-          },
-          onOpen: _openQuickAdd,
-          onCancel: _closeQuickAdd,
-          onSave: _addSki,
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

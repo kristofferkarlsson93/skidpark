@@ -12,7 +12,6 @@ class IosMotionHandsFreeInput implements HandsFreeInput {
   final _actions = StreamController<HandsFreeAction>.broadcast(sync: true);
   final _errors = StreamController<String>.broadcast(sync: true);
   final _guidance = StreamController<String>.broadcast(sync: true);
-  String? _lastGuidance;
   StreamSubscription<dynamic>? _subscription;
   HandsFreeStage _stage = HandsFreeStage.overview;
 
@@ -27,8 +26,9 @@ class IosMotionHandsFreeInput implements HandsFreeInput {
         'och tillbaka. '
         'Valet ändras när du återgår till ditt vanliga grepp.',
     confirmSki: 'Skaka för att bekräfta den markerade skidan.',
-    selectionLabel: 'Tippa och tillbaka',
+    selectionLabel: 'Vippa höger/vänster',
     confirmationLabel: 'Skaka',
+    usesTiltToSelect: true,
   );
 
   @override
@@ -55,7 +55,6 @@ class IosMotionHandsFreeInput implements HandsFreeInput {
   @override
   void start() {
     if (_subscription != null) return;
-    _lastGuidance = null;
     _publishGuidance();
     _subscription = _motion.receiveBroadcastStream().listen(
       (dynamic event) {

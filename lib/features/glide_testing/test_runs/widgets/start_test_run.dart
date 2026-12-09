@@ -271,9 +271,13 @@ class _StartTestRunWidgetState extends State<StartTestRunWidget> {
                     else if (inputInstructions.selectionLabel != null)
                       InstructionGuide(
                         firstInstruction: InstructionItem(
-                          icon: Icons.unfold_more,
+                          icon: inputInstructions.usesTiltToSelect
+                              ? Icons.swap_horiz
+                              : Icons.unfold_more,
                           primaryText: inputInstructions.selectionLabel!,
-                          secondaryText: 'Välj skida',
+                          secondaryText: inputInstructions.usesTiltToSelect
+                              ? 'byter skida'
+                              : 'Välj skida',
                         ),
                         secondInstruction: InstructionItem(
                           icon: Icons.play_arrow,

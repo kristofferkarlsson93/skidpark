@@ -40,39 +40,9 @@ class QuickAddSki extends StatelessWidget {
   final VoidCallback onSave;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.surfaceContainerLow,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: theme.colorScheme.outline),
-      ),
-      child: isOpen ? _buildFields() : _buildTrigger(),
-    );
-  }
-
-  Widget _buildTrigger() {
-    return InkWell(
-      onTap: onOpen,
-      child: const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Icon(Icons.add, size: 20),
-            SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Lägg till ny skida',
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => isOpen
+      ? _QuickAddSkiSurface(child: _buildFields())
+      : AddSkiTrigger(onPressed: onOpen);
 
   Widget _buildFields() {
     return Padding(
@@ -138,6 +108,54 @@ class QuickAddSki extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+class AddSkiTrigger extends StatelessWidget {
+  const AddSkiTrigger({super.key, required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => _QuickAddSkiSurface(
+    child: InkWell(
+      onTap: onPressed,
+      child: const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Icon(Icons.add, size: 20),
+            SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Lägg till ny skida',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _QuickAddSkiSurface extends StatelessWidget {
+  const _QuickAddSkiSurface({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.surfaceContainerLow,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colors.outline),
+      ),
+      child: child,
     );
   }
 }

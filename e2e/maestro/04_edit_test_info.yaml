@@ -135,17 +135,18 @@ tags:
 
 # Byt föreslagna skidor utan att radera åket på den tidigare skidan.
 - tapOn: "Ändra skidor"
+- scrollUntilVisible:
+    element:
+      text: "Lägg till ny skida"
+    direction: DOWN
 - tapOn: "Lägg till ny skida"
-- tapOn:
-    id: "ski-name-field"
 - inputText: "Reservskida"
 - hideKeyboard
 - tapOn: "Lägg till"
 - scrollUntilVisible:
     element:
-      text: "Klar"
-    direction: DOWN
-- tapOn: "Klar"
+      text: "Infoskida"
+    direction: UP
 - tapOn: "Infoskida"
 - tapOn: "Spara skidurval"
 

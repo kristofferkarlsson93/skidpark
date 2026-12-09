@@ -41,16 +41,18 @@ class SkiRepository {
     )..where((t) => t.id.equals(id))).watchSingle();
   }
 
-  Future<int> save(SkiCandidate ski) {
-    final companion = StoredSkiCompanion(
-      name: drift.Value(ski.name),
-      brandAndModel: drift.Value(ski.brandAndModel),
-      technicalData: drift.Value(ski.technicalData),
-      notes: drift.Value(ski.notes),
-    );
+  Future<int> save(SkiCandidate ski) =>
+      _db.into(_db.storedSki).insert(_newSki(ski));
 
-    return _db.into(_db.storedSki).insert(companion);
-  }
+  Future<StoredSkiData> saveAndReturn(SkiCandidate ski) =>
+      _db.into(_db.storedSki).insertReturning(_newSki(ski));
+
+  StoredSkiCompanion _newSki(SkiCandidate ski) => StoredSkiCompanion(
+    name: drift.Value(ski.name),
+    brandAndModel: drift.Value(ski.brandAndModel),
+    technicalData: drift.Value(ski.technicalData),
+    notes: drift.Value(ski.notes),
+  );
 
   Future<int> updateSki(StoredSkiData ski, SkiCandidate candidate) {
     final companion = StoredSkiCompanion(

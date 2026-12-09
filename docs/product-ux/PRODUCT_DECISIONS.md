@@ -87,9 +87,12 @@ Statusmarkeringar:
   är valda från början och undantagen klickas ur.
 - **Beslutat:** Snabbvalen är `Alla`, `Ingen` och `Senaste testet`.
 - **Beslutat:** Nya skidor kan skapas direkt i testflödet, sparas i den riktiga
-  skidparken och väljs automatiskt. Flera kan skapas efter varandra. När
-  snabbformuläret är öppet visar den fasta knappraden `Lägg till` och `Klar`;
-  `Skapa test` eller `Spara skidurval` visas först när snabbformuläret stängs.
+  skidparken och väljs automatiskt. Knappen `Lägg till ny skida` under listan
+  visar och fokuserar fältet `Skidans namn` med knappen `Lägg till` bredvid.
+  Efter tillägg töms fältet så att flera skidor kan skapas i följd. Fältet och
+  knappen hålls synliga vid inmatning.
+  `Skapa test` eller `Spara skidurval` ligger kvar i den fasta knappraden och
+  lägger även till en skida vars namn fortfarande står i fältet.
 - **Beslutat:** När testet har skapats öppnas testarbetsytan utan att inspelning
   startar automatiskt.
 - **Beslutat:** Vid `Nytt åk` visas testets valda skidor först, men användaren kan

@@ -66,8 +66,11 @@
 
 ## Before public distribution
 
-- [ ] Configure Android release signing instead of the current debug signing.
-- [ ] Add an accessible privacy policy in the app and store metadata. Describe GPS/timestamps, sensor data, notes, deletion, raw-data export and support-file retention.
+- [x] Configure Android release builds to use a dedicated upload key.
+- [x] Set up the local upload key and verify the signed Android bundle.
+- [ ] Upload the signed Android bundle to Play Console for internal testing.
+- [x] Link the published privacy policy from Mer.
+- [ ] Add the privacy policy URL to the App Store and Google Play metadata.
 - [ ] Complete Apple App Privacy and Google Play Data safety declarations from actual app/SDK behavior; assess received pilot/support exports separately from local-only processing.
 - [ ] Establish the handling basis, access and retention period for received pilot recordings. Treat timestamped GPS tracks as personal data and verify permission to distribute the bundled example.
 - [ ] Explain what shared raw-data exports contain and avoid exporting the personal iOS device name unless needed.

@@ -23,6 +23,7 @@ class HandsFreeInstructions {
   final String? selectionLabel;
   final String? confirmationLabel;
   final String? stopLabel;
+  final bool usesTiltToSelect;
 
   const HandsFreeInstructions({
     required this.openRun,
@@ -31,6 +32,7 @@ class HandsFreeInstructions {
     this.selectionLabel,
     this.confirmationLabel,
     this.stopLabel,
+    this.usesTiltToSelect = false,
   });
 }
 

@@ -254,6 +254,9 @@ void main() {
 
       await tester.tap(find.text('Välj annan skida'));
       await _settleInput(tester);
+      expect(find.byIcon(Icons.unfold_more), findsOneWidget);
+      expect(find.text('VOLYM + / -'), findsOneWidget);
+      expect(find.text('Välj skida'), findsOneWidget);
       expect(find.text('Lägg till ny skida'), findsOneWidget);
       await tester.tap(find.text('Lägg till ny skida'));
       await _settleInput(tester);
@@ -338,6 +341,9 @@ void main() {
       addTearDown(() => fixture.dispose(tester));
       await fixture.open(tester);
       expect(fixture.model(tester).availableSkis.first.name, 'SP2');
+      expect(find.byIcon(Icons.swap_horiz), findsOneWidget);
+      expect(find.text('VIPPA HÖGER/VÄNSTER'), findsOneWidget);
+      expect(find.text('byter skida'), findsOneWidget);
       expect(fixture.model(tester).markedSkiIndex, 0);
       await fixture.hold(600);
       await fixture.flick();

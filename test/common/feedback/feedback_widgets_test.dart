@@ -74,6 +74,9 @@ void main() {
       await tester.ensureVisible(find.text('Kopiera adress'));
       await tester.pumpAndSettle();
       expect(find.text('Kopiera adress').hitTestable(), findsOneWidget);
+      await tester.ensureVisible(find.text('Integritetspolicy'));
+      await tester.pumpAndSettle();
+      expect(find.text('Integritetspolicy').hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();

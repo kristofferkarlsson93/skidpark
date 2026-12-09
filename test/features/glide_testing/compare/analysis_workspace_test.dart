@@ -37,10 +37,8 @@ void main() {
     'Fjäten import plots zero-speed finishes for all runs and ski averages',
     (tester) async {
       final database = AppDatabase(NativeDatabase.memory());
-      final testId = await GlideTestImportService(database).importJson(
-        fjatenExport.readAsStringSync(),
-        asExample: false,
-      );
+      final testId = await GlideTestImportService(database)
+          .importJson(fjatenExport.readAsStringSync(), asExample: false);
       await GlideTestRepository(database).setUseSensorFusion(testId, false);
       final fixture = _Fixture(database, testId);
       addTearDown(fixture.dispose);
@@ -119,15 +117,17 @@ void main() {
     await _settleInput(tester);
     await tester.tap(find.text('Ändra skidor'));
     await _settleInput(tester);
-    await tester.tap(find.text('Lägg till ny skida'));
+    final nameField = find.widgetWithText(TextField, 'Skidans namn');
+    final showEntry = find.text('Lägg till ny skida');
+    await tester.ensureVisible(showEntry);
+    await tester.tap(showEntry);
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
     await _settleInput(tester);
-    final add = find.widgetWithText(FilledButton, 'Lägg till');
+    final add = find.widgetWithText(OutlinedButton, 'Lägg till');
     expect(tester.getBottomRight(add).dy, lessThanOrEqualTo(440));
+    expect(nameField.hitTestable(), findsOneWidget);
     expect(add.hitTestable(), findsOneWidget);
-    expect(find.text('Spara skidurval'), findsNothing);
-    await tester.tap(find.widgetWithText(TextButton, 'Klar'));
-    await _settleInput(tester);
+    expect(find.text('Spara skidurval').hitTestable(), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Avbryt'));
     await _settleInput(tester);
     expect(find.byType(TestSkiSelectionScreen), findsNothing);

@@ -65,3 +65,51 @@ flutter run
 Run `flutter analyze` after Dart changes. The generated Drift database file is
 ignored by Git and may need to be rebuilt after a fresh checkout or schema
 change.
+
+On Android, a regular `flutter run` installs **Glidlabbet Dev**
+(`com.krikar.skidpark.skidpark.dev`). It can coexist with the Google Play app
+and has its own local database. If you have an older local build with the same
+package as the Play app, export the glide tests you want to keep and verify
+that you can import them into Dev before uninstalling the old build.
+
+To run **Glidlabbet Dev** locally with release optimizations, use:
+
+```shell
+flutter run --release --android-project-arg glidlabbet-local-release=true
+```
+
+This uses the same package and debug signing key as regular Dev builds, so it
+shares their locally saved tests on the device.
+
+## Android release builds
+
+Use an existing upload keystore or create one with `keytool`, which prompts for
+the password locally:
+
+```shell
+keytool -genkeypair -keystore ~/glidlabbet-upload.p12 -storetype PKCS12 \
+  -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+Set these properties in the Git-ignored `android/key.properties`:
+
+```properties
+storeFile=/absolute/path/to/glidlabbet-upload.p12
+storeType=PKCS12
+keyAlias=upload
+```
+
+The release script prompts once for the password and passes it to Gradle via the
+build environment. The keystore and key entry use the same password. Keep the
+keystore and password private and back them up securely. Build and check the
+upload bundle:
+
+```shell
+./scripts/build_android_release.sh
+jarsigner -verify build/app/outputs/bundle/release/app-release.aab
+keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab
+```
+
+Check that the bundle certificate matches your upload key before uploading the
+bundle to Play Console. Use Play App Signing for the key that signs installs
+delivered by Google Play.
